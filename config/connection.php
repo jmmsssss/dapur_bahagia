@@ -19,14 +19,14 @@ if (!defined('BRAND_EVENT_URL')) define('BRAND_EVENT_URL', 'images/mentaibg.jpg'
 // Koneksi database PDO menggunakan variabel $conn
 try {
     $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8mb4", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); //error handling
+    $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); //default fetch mode
+    $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false); //secure prepared statements (cegah serangan SQL injection)
     $conn->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
-    error_log('[Dapur Bahagia] Database connection failed: ' . $e->getMessage());
+    error_log('[Dapur Bahagia] Database connection failed: ' . $e->getMessage()); // Log error ke console
     if (defined('API_REQUEST') && API_REQUEST) {
-        json_response(500, 'Koneksi database gagal. Silakan coba beberapa saat lagi.', null);
+        json_response(500, 'Koneksi database gagal. Silakan coba beberapa saat lagi.', null); // Respons JSON untuk request API mysql
     }
     http_response_code(500);
     die(
@@ -42,7 +42,6 @@ try {
 
 /**
  * Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
- * tanpa menggunakan pola singleton.
  */
 function get_pdo(): PDO
 {
@@ -52,10 +51,11 @@ function get_pdo(): PDO
 
 /**
  * Helper sanitasi output HTML (XSS prevention).
+ * Note: XSS adalah singkatan dari Cross-Site Scripting, yaitu serangan yang memanfaatkan celah keamanan pada aplikasi web untuk menyisipkan kode berbahaya (biasanya JavaScript) ke dalam halaman web yang ditampilkan kepada pengguna. Fungsi ini membantu mencegah serangan XSS dengan mengubah karakter-karakter khusus (<, >, &, ", ') menjadi teks HTML yang aman.
  */
 function e(mixed $value): string
 {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah ke string agar tidak error jika null dan mencegah XSS
 }
 
 /**
@@ -72,12 +72,12 @@ function format_rupiah(int|float|string $angka): string
 function json_response(int $status, string $message, mixed $data = []): void
 {
     http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Type: application/json; charset=utf-8'); // agar browser / client tahu bahwa ini adalah respons JSON
     echo json_encode([
         'status'  => $status,
         'message' => $message,
         'data'    => $data,
-    ], JSON_UNESCAPED_UNICODE);
+    ], JSON_UNESCAPED_UNICODE); //jaga agar karakter non-ASCII (misal: huruf Indonesia, emoji) tidak diubah menjadi \uXXXX
     exit;
 }
 
@@ -92,8 +92,13 @@ function icon_svg($name, $class = '', $id = '')
     }
 
     $cls = trim('material-symbols-outlined inline-flex items-center justify-center leading-none select-none align-middle ' . $class);
-    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : '';
-
+    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : ''; //if-else singkat
+    // if ($id !== '') {
+    //     $idAttr = ' id="' . e($id) . '"';
+    // } else {
+    //     $idAttr = '';
+    // }
+    
     return '<span class="' . e($cls) . '"' . $idAttr . ' aria-hidden="true">' . e($safeName) . '</span>';
 }
 
@@ -106,7 +111,7 @@ function is_valid_phone($phone)
     $angka = str_replace([' ', '-', '+'], '', trim($phone));
 
     // Cek apakah sisanya benar-benar angka semua (0-9)
-    if (!ctype_digit($angka)) {
+    if (!ctype_digit($angka)) { //periksa apakah semua karakter adalah digit
         return false;
     }
 
