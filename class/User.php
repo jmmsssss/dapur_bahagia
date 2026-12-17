@@ -51,7 +51,7 @@ class User extends Database
             ];
         }
 
-        if (strpos($idVal, '@') !== false && !filter_var($idVal, FILTER_VALIDATE_EMAIL)) {
+        if (strpos($idVal, '@') !== false && (strpos($idVal, '.') === false || strpos($idVal, ' ') !== false)) {
             return [
                 'success' => false,
                 'code'    => 'invalid_email',
@@ -126,7 +126,7 @@ class User extends Database
         if ($nama === '' || $username === '' || $email === '' || trim($password) === '' || trim($confirm) === '') {
             return ['success' => false, 'message' => 'Data tidak lengkap. Harap isi seluruh kolom wajib.'];
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (trim($email) === '' || strpos($email, '@') === false || strpos($email, '.') === false || strpos($email, ' ') !== false) {
             return ['success' => false, 'message' => 'Format email tidak valid.'];
         }
         if (strlen($password) < 8) {

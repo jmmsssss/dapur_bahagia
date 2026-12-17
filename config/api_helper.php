@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Helper bersama untuk endpoint JSON di folder api/ (unggah file gambar & pembersihan file).
  */
@@ -46,18 +47,45 @@ function api_handle_uploaded_image(
         json_response(400, 'File bukan gambar asli yang valid.', null);
     }
 
-    $uploadsRoot = __DIR__ . '/../uploads';
-    if (!is_dir($uploadsRoot)) {
-        @mkdir($uploadsRoot, 0755, true);
-    }
+    $uploadsRoot   = __DIR__ . '/../uploads';
     $realUploadDir = realpath($uploadsRoot);
     if ($realUploadDir === false || !is_writable($realUploadDir)) {
         error_log('[Dapur Bahagia] Uploads directory is missing or not writable.');
         json_response(500, 'Direktori penyimpanan unggahan tidak tersedia.', null);
     }
 
-    $safePrefix = preg_replace('/[^a-z0-9_]/i', '', $prefix) ?: 'file';
-    $filename   = $safePrefix . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
+    $safePrefix = '';
+    $lowerPrefix = strtolower($prefix);
+    $prefixLen = strlen($lowerPrefix);
+    for ($i = 0; $i < $prefixLen; $i++) {
+        $ch = $lowerPrefix[$i];
+        if (ctype_alnum($ch) || $ch === '_') {
+            $safePrefix .= $ch;
+        }
+    }
+    if ($safePrefix === '') {
+        $safePrefix = 'file';
+    }
+
+    $allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+    $filename    = '';
+    for ($i = 1000; $i <= 9999; $i++) {
+        $used = false;
+        foreach ($allowedExts as $checkExt) {
+            if (file_exists($realUploadDir . DIRECTORY_SEPARATOR . $safePrefix . '_' . $i . '.' . $checkExt)) {
+                $used = true;
+                break;
+            }
+        }
+        if (!$used) {
+            $filename = $safePrefix . '_' . $i . '.' . $ext;
+            break;
+        }
+    }
+    if ($filename === '') {
+        json_response(400, 'Kapasitas maksimal upload foto (1000–9999) telah tercapai.', null);
+    }
+
     $destPath   = $realUploadDir . DIRECTORY_SEPARATOR . $filename;
 
     if (!move_uploaded_file($file['tmp_name'], $destPath)) {
@@ -73,7 +101,7 @@ function api_handle_uploaded_image(
 function api_delete_local_upload(?string $relativePath): void
 {
     $path = trim((string) ($relativePath ?? ''));
-    if ($path === '' || !str_starts_with($path, 'uploads/')) {
+    if ($path === '' || strpos($path, 'uploads/') !== 0) {
         return;
     }
 
@@ -88,7 +116,7 @@ function api_delete_local_upload(?string $relativePath): void
     }
 
     $candidate = realpath($uploadsRoot . DIRECTORY_SEPARATOR . $filename);
-    if ($candidate !== false && str_starts_with($candidate, $uploadsRoot . DIRECTORY_SEPARATOR) && is_file($candidate)) {
+    if ($candidate !== false && strpos($candidate, $uploadsRoot . DIRECTORY_SEPARATOR) === 0 && is_file($candidate)) {
         @unlink($candidate);
     }
 }

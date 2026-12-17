@@ -236,8 +236,10 @@ $pageTitle = 'Register — Dapur Bahagia';
           return false;
         }
 
-        var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailPattern.test(email)) {
+        var atPos  = email.indexOf('@');
+        var dotPos = email.lastIndexOf('.');
+        var hasSpace = email.indexOf(' ') !== -1;
+        if (hasSpace || atPos < 1 || dotPos <= atPos + 1 || dotPos >= email.length - 1) {
           e.preventDefault();
           showRegisterError('Format email tidak valid.');
           $('#reg-email').trigger('focus');
@@ -267,7 +269,7 @@ $pageTitle = 'Register — Dapur Bahagia';
         var isHidden = $pw.attr('type') === 'password';
         $pw.attr('type', isHidden ? 'text' : 'password');
         $cf.attr('type', isHidden ? 'text' : 'password');
-        setIconSvg($(this).find('svg'), isHidden ? 'visibility' : 'visibility_off');
+        setIconSvg($(this).find('.material-symbols-outlined'), isHidden ? 'visibility' : 'visibility_off');
       });
     });
   </script>

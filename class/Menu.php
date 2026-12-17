@@ -155,8 +155,22 @@ class Menu extends Database
             return false;
         }
 
-        $baseSlug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $nama), '-'));
-        $slug     = ($baseSlug !== '' ? $baseSlug : 'menu') . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
+        $lowerNama = strtolower($nama);
+        $baseSlug  = '';
+        $prevDash  = false;
+        $namaLen   = strlen($lowerNama);
+        for ($i = 0; $i < $namaLen; $i++) {
+            $ch = $lowerNama[$i];
+            if (ctype_alnum($ch)) {
+                $baseSlug .= $ch;
+                $prevDash  = false;
+            } elseif (!$prevDash) {
+                $baseSlug .= '-';
+                $prevDash  = true;
+            }
+        }
+        $baseSlug = trim($baseSlug, '-');
+        $slug     = substr($baseSlug !== '' ? $baseSlug : 'menu', 0, 95) . '-' . date('YmdHis') . rand(100, 999);
         $harga    = max(0, (int) ($data['harga'] ?? 0));
         $foto     = trim((string) ($data['foto'] ?? ''));
 

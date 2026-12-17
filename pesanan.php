@@ -77,7 +77,7 @@ $pageTitle = 'Pesanan Saya — Dapur Bahagia';
             <?php else: ?>
               <?php foreach ($orders as $order): ?>
                 <?php
-                  $statusTextClass = Order::getStatusTextClass((string) $order['status']);
+                  $statusTextClass = $orderModel->getStatusTextClass((string) $order['status']);
                   $summaryParts    = [];
                   foreach ($order['items'] as $it) {
                       $summaryParts[] = $it['menu'] . ' (' . $it['varian'] . ') × ' . $it['qty'];
@@ -168,14 +168,11 @@ $pageTitle = 'Pesanan Saya — Dapur Bahagia';
     </div>
   </div>
 
-  <?php
-    $footerVariant = 'compact';
-    $compactLinks  = [
-        ['label' => 'Katalog', 'href' => 'menu.php'],
-        ['label' => 'Keranjang', 'href' => 'keranjang.php'],
-    ];
-    require __DIR__ . '/includes/footer.php';
-  ?>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    window.DB_THEME = 'customer';
+  </script>
+  <script src="assets/app.js"></script>
 
   <script>
     $(function () {

@@ -92,6 +92,7 @@ $pageTitle = 'Login — Dapur Bahagia';
               id="login-identifier"
               value="<?= e($prefillEmail) ?>"
               placeholder="email@contoh.com atau username"
+              required
               class="w-full rounded-full bg-[#14251A]/90 border border-[#2C4A37] pl-12 pr-5 py-3.5 2xl:py-4 text-[14px] leading-[20px] 2xl:text-[16px] text-[#FFFFFF] placeholder:text-[#7E9686] focus:border-[#D95221] focus:ring-1 focus:ring-[#D95221] outline-none transition-colors"
             />
           </div>
@@ -109,6 +110,7 @@ $pageTitle = 'Login — Dapur Bahagia';
               id="login-password"
               placeholder="••••••••"
               autocomplete="current-password"
+              required
               class="w-full rounded-full bg-[#14251A]/90 border border-[#2C4A37] pl-12 pr-12 py-3.5 2xl:py-4 text-[14px] leading-[20px] 2xl:text-[16px] text-[#FFFFFF] placeholder:text-[#7E9686] focus:border-[#D95221] focus:ring-1 focus:ring-[#D95221] outline-none transition-colors"
             />
             <button
@@ -207,8 +209,10 @@ $pageTitle = 'Login — Dapur Bahagia';
         }
 
         if (identifier.indexOf('@') !== -1) {
-          var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailPattern.test(identifier)) {
+          var atPos  = identifier.indexOf('@');
+          var dotPos = identifier.lastIndexOf('.');
+          var hasSpace = identifier.indexOf(' ') !== -1;
+          if (hasSpace || atPos < 1 || dotPos <= atPos + 1 || dotPos >= identifier.length - 1) {
             e.preventDefault();
             showLoginError('Format email tidak valid.');
             $('#login-identifier').trigger('focus');
@@ -223,7 +227,7 @@ $pageTitle = 'Login — Dapur Bahagia';
         var $pw = $('#login-password');
         var isHidden = $pw.attr('type') === 'password';
         $pw.attr('type', isHidden ? 'text' : 'password');
-        setIconSvg($(this).find('svg'), isHidden ? 'visibility' : 'visibility_off');
+        setIconSvg($(this).find('.material-symbols-outlined'), isHidden ? 'visibility' : 'visibility_off');
       });
     });
   </script>

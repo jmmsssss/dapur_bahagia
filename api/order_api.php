@@ -122,7 +122,7 @@ if ($method === 'POST') {
         if ($alamat === '') {
             json_response(400, 'Harap isi alamat pelanggan terlebih dahulu.', null);
         }
-        if (!in_array($pembayaran, Order::getValidPaymentOptions(), true)) {
+        if (!in_array($pembayaran, $orderObj->getValidPaymentOptions(), true)) {
             json_response(400, 'Metode pembayaran wajib Transfer atau COD.', null);
         }
         if ($menuId <= 0) {
@@ -200,10 +200,10 @@ if ($method === 'POST') {
         if ($alamat === '') {
             json_response(400, 'Alamat pelanggan wajib diisi.', null);
         }
-        if ($status !== '' && !in_array($status, Order::getValidStatuses(), true)) {
+        if ($status !== '' && !in_array($status, $orderObj->getValidStatuses(), true)) {
             json_response(400, 'Status pesanan tidak valid.', null);
         }
-        if (!in_array($pembayaran, Order::getValidPaymentOptions(), true)) {
+        if (!in_array($pembayaran, $orderObj->getValidPaymentOptions(), true)) {
             json_response(400, 'Metode pembayaran wajib Transfer atau COD.', null);
         }
         if ($waktu === '') {
@@ -229,7 +229,7 @@ if ($method === 'POST') {
     if ($action === 'update_status') {
         $orderId = (int) ($_POST['order_id'] ?? 0);
         $status  = (string) ($_POST['status'] ?? '');
-        if ($orderId <= 0 || !in_array($status, Order::getValidStatuses(), true)) {
+        if ($orderId <= 0 || !in_array($status, $orderObj->getValidStatuses(), true)) {
             json_response(400, 'Parameter status pesanan tidak valid.', null);
         }
         if (!$orderObj->updateStatus($orderId, $status, $userId)) {

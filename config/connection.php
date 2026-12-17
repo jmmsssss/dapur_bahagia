@@ -29,7 +29,15 @@ try {
         json_response(500, 'Koneksi database gagal. Silakan coba beberapa saat lagi.', null);
     }
     http_response_code(500);
-    die('Koneksi database gagal. Pastikan MySQL aktif dan database <strong>' . e($dbname) . '</strong> sudah di-import.');
+    die(
+        '<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>Koneksi Database Gagal</title>'
+        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />'
+        . '</head><body style="font-family:sans-serif;padding:24px;background:#FCF9F2;color:#231F1D;">'
+        . '<div style="display:flex;align-items:center;gap:8px;color:#C62828;">'
+        . '<span class="material-symbols-outlined">error</span>'
+        . '<span>Koneksi database gagal. Pastikan MySQL aktif dan database <strong>' . e($dbname) . '</strong> sudah di-import.</span>'
+        . '</div></body></html>'
+    );
 }
 
 /**
@@ -74,45 +82,19 @@ function json_response(int $status, string $message, mixed $data = []): void
 }
 
 /**
- * Render ikon SVG dari file terpisah di images/icons/<nama>.svg.
+ * Render ikon Google Fonts Material Symbols Outlined melalui CDN.
  */
 function icon_svg($name, $class = '', $id = '')
 {
-    // Ambil nama filenya saja agar tidak bisa menyelipkan nama folder (seperti ../)
-    $safeName = basename($name);
-    $path = __DIR__ . '/../images/icons/' . $safeName . '.svg';
-
-    if (!is_file($path)) {
+    $safeName = trim(basename((string) $name));
+    if ($safeName === '') {
         return '';
     }
 
-    // Baca file SVG sebagai elemen HTML/XML
-    $dom = new DOMDocument();
-    if (!@$dom->load($path)) {
-        return '';
-    }
+    $cls = trim('material-symbols-outlined inline-flex items-center justify-center leading-none select-none align-middle ' . $class);
+    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : '';
 
-    $svg = $dom->getElementsByTagName('svg')->item(0);
-    if (!$svg) {
-        return '';
-    }
-
-    // Hapus ukuran bawaan agar mengikuti ukuran dari class CSS
-    $svg->removeAttribute('width');
-    $svg->removeAttribute('height');
-
-    // Tambahkan atribut class, warna, dan id (jika ada)
-    $cls = trim('inline-block w-[1em] h-[1em] shrink-0 align-middle ' . $class); //hubungkan dengan tailwind di style.php
-    $svg->setAttribute('data-icon-name', $safeName);
-    $svg->setAttribute('class', $cls);
-    $svg->setAttribute('fill', 'currentColor');
-    $svg->setAttribute('aria-hidden', 'true');
-
-    if ($id !== '') {
-        $svg->setAttribute('id', $id);
-    }
-
-    return $dom->saveXML($svg);
+    return '<span class="' . e($cls) . '"' . $idAttr . ' aria-hidden="true">' . e($safeName) . '</span>';
 }
 
 /**

@@ -53,21 +53,17 @@ function sanitize_local_redirect(string $rawRedirect, string $fallback = 'landin
     ];
 
     $trimmed = trim($rawRedirect);
-    if ($trimmed === '') {
+    if ($trimmed === '' || strpos($trimmed, '://') !== false || strpos($trimmed, '..') !== false) {
         return $fallback;
     }
 
-    $parsed = parse_url($trimmed);
-    if (!is_array($parsed) || !empty($parsed['scheme']) || !empty($parsed['host'])) {
-        return $fallback;
-    }
-
-    $page = basename((string) ($parsed['path'] ?? ''));
+    $parts = explode('?', $trimmed, 2);
+    $page  = basename($parts[0]);
     if ($page === '' || !in_array($page, $allowedPages, true)) {
         return $fallback;
     }
 
-    $query = isset($parsed['query']) && $parsed['query'] !== '' ? ('?' . $parsed['query']) : '';
+    $query = (isset($parts[1]) && $parts[1] !== '') ? ('?' . $parts[1]) : '';
     return $page . $query;
 }
 

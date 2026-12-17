@@ -45,15 +45,26 @@ class Database
     protected function validateTable(string $tabel): string
     {
         if (!in_array($tabel, $this->allowedTables, true)) {
-            throw new InvalidArgumentException('Nama tabel tidak valid.');
+            throw new PDOException('Nama tabel tidak valid.');
         }
         return $tabel;
     }
 
     protected function validateIdentifier(string $column): string
     {
-        if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
-            throw new InvalidArgumentException('Nama kolom tidak valid.');
+        $len = strlen($column);
+        if ($len === 0) {
+            throw new PDOException('Nama kolom tidak valid.');
+        }
+        $first = $column[0];
+        if (!ctype_alpha($first) && $first !== '_') {
+            throw new PDOException('Nama kolom tidak valid.');
+        }
+        for ($i = 1; $i < $len; $i++) {
+            $ch = $column[$i];
+            if (!ctype_alnum($ch) && $ch !== '_') {
+                throw new PDOException('Nama kolom tidak valid.');
+            }
         }
         return $column;
     }
@@ -97,10 +108,12 @@ class Database
         }
 
         if ($orderBy !== '') {
-            if (preg_match('/^([a-zA-Z_][a-zA-Z0-9_]*)\s+(ASC|DESC)$/i', trim($orderBy), $m)) {
-                $sql .= ' ORDER BY `' . $m[1] . '` ' . strtoupper($m[2]);
-            } elseif (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', trim($orderBy))) {
-                $sql .= ' ORDER BY `' . trim($orderBy) . '` ASC';
+            $parts = explode(' ', trim($orderBy));
+            $col   = $parts[0] ?? '';
+            $dir   = strtoupper($parts[1] ?? 'ASC');
+            if ($col !== '' && ($dir === 'ASC' || $dir === 'DESC')) {
+                $safeOrderCol = $this->validateIdentifier($col);
+                $sql .= ' ORDER BY `' . $safeOrderCol . '` ' . $dir;
             }
         }
 

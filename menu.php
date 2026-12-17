@@ -99,15 +99,11 @@ $pageTitle = 'Katalog Menu — Dapur Bahagia';
     </div>
   </main>
 
-  <?php
-    $footerVariant = 'compact';
-    $compactLinks  = [
-        ['label' => 'Beranda', 'href' => 'landing.php'],
-        ['label' => 'Keranjang', 'href' => 'keranjang.php'],
-        ['label' => 'Pesanan Saya', 'href' => 'pesanan.php'],
-    ];
-    require __DIR__ . '/includes/footer.php';
-  ?>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    window.DB_THEME = 'customer';
+  </script>
+  <script src="assets/app.js"></script>
 
   <script>
     $(function () {

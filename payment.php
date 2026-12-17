@@ -39,7 +39,7 @@ $totalAmount = $subtotal + $ongkir;
 $isCodOrder     = stripos((string) ($activeOrder['pembayaran'] ?? ''), 'cod') !== false;
 $hasProofFile   = trim((string) ($activeOrder['bukti_transfer'] ?? '')) !== '';
 $canUploadProof = ($activeOrder['status'] === Order::STATUS_UNPAID) && !$isCodOrder;
-$statusTextClass = Order::getStatusTextClass((string) $activeOrder['status']);
+$statusTextClass = $orderModel->getStatusTextClass((string) $activeOrder['status']);
 
 $pageTitle = 'Pembayaran ' . $activeOrder['kode'] . ' — Dapur Bahagia';
 ?>
@@ -294,14 +294,11 @@ $pageTitle = 'Pembayaran ' . $activeOrder['kode'] . ' — Dapur Bahagia';
     </div>
   </div>
 
-  <?php
-    $footerVariant = 'compact';
-    $compactLinks  = [
-        ['label' => 'Keranjang', 'href' => 'keranjang.php'],
-        ['label' => 'Pesanan Saya', 'href' => 'pesanan.php'],
-    ];
-    require __DIR__ . '/includes/footer.php';
-  ?>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    window.DB_THEME = 'customer';
+  </script>
+  <script src="assets/app.js"></script>
 
   <script>
     $(function () {

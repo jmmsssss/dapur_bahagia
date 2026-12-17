@@ -68,9 +68,17 @@ window.updateCartBadge = function (count) {
 
 window.isValidPhone = function (phone) {
   var trimmed = String(phone || '').trim();
-  if (trimmed === '' || !/^[0-9+\-\s]+$/.test(trimmed)) return false;
-  var digits = trimmed.replace(/[\s\-+]/g, '');
-  return /^[0-9]{10,15}$/.test(digits);
+  if (trimmed === '') return false;
+  var digits = '';
+  for (var i = 0; i < trimmed.length; i++) {
+    var ch = trimmed.charAt(i);
+    if (ch >= '0' && ch <= '9') {
+      digits += ch;
+    } else if (ch !== ' ' && ch !== '-' && ch !== '+') {
+      return false;
+    }
+  }
+  return digits.length >= 10 && digits.length <= 15;
 };
 
 window.getOrderStatusClass = function (status) {
@@ -84,7 +92,9 @@ window.validateImageFile = function (file, label, maxBytes) {
   var name = String(file.name || '').toLowerCase();
   var limit = maxBytes || (2 * 1024 * 1024);
   var itemLabel = label || 'file gambar';
-  if (!/\.(jpe?g|png|webp)$/.test(name)) {
+  var dotIdx = name.lastIndexOf('.');
+  var ext = dotIdx !== -1 ? name.substring(dotIdx + 1) : '';
+  if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png' && ext !== 'webp') {
     showToast('Format ' + itemLabel + ' harus JPG, JPEG, PNG, atau WEBP.', 'error');
     return false;
   }

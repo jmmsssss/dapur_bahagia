@@ -17,6 +17,8 @@ class Order extends Database
 
     public const ONGKIR_SIDOARJO = 10000;
 
+    private $statusChecked = false;
+
     public function __construct(?PDO $externalConn = null)
     {
         parent::__construct($externalConn);
@@ -28,18 +30,17 @@ class Order extends Database
      */
     private function ensureStatusEnumSupportsDone(): void
     {
-        static $checked = false;
-        if ($checked || !$this->conn) {
+        if ($this->statusChecked || !$this->conn) {
             return;
         }
-        $checked = true;
+        $this->statusChecked = true;
 
         try {
             $stmt = $this->conn->query("SHOW COLUMNS FROM `" . self::TABLE_ORDERS . "` LIKE 'status'");
             $col  = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
             $type = (string) ($col['Type'] ?? '');
 
-            if ($type !== '' && str_contains($type, 'Lunas & Selesai')) {
+            if ($type !== '' && strpos($type, 'Lunas & Selesai') !== false) {
                 $this->conn->exec(
                     "ALTER TABLE `" . self::TABLE_ORDERS . "` MODIFY COLUMN `status` ENUM('Menunggu Konfirmasi', 'Belum Bayar', 'Lunas & Selesai', 'Selesai') NOT NULL DEFAULT 'Belum Bayar'"
                 );
@@ -49,7 +50,7 @@ class Order extends Database
                 $this->conn->exec(
                     "ALTER TABLE `" . self::TABLE_ORDERS . "` MODIFY COLUMN `status` ENUM('Menunggu Konfirmasi', 'Belum Bayar', 'Selesai') NOT NULL DEFAULT 'Belum Bayar'"
                 );
-            } elseif ($type !== '' && !str_contains($type, "'Selesai'")) {
+            } elseif ($type !== '' && strpos($type, "'Selesai'") === false) {
                 $this->conn->exec(
                     "ALTER TABLE `" . self::TABLE_ORDERS . "` MODIFY COLUMN `status` ENUM('Menunggu Konfirmasi', 'Belum Bayar', 'Selesai') NOT NULL DEFAULT 'Belum Bayar'"
                 );
@@ -59,7 +60,7 @@ class Order extends Database
         }
     }
 
-    public static function getValidStatuses(): array
+    public function getValidStatuses(): array
     {
         return [
             self::STATUS_PENDING,
@@ -68,7 +69,7 @@ class Order extends Database
         ];
     }
 
-    public static function getValidPaymentOptions(): array
+    public function getValidPaymentOptions(): array
     {
         return [
             'Transfer',
@@ -76,7 +77,7 @@ class Order extends Database
         ];
     }
 
-    public static function normalizePaymentStatus(string $pembayaran): string
+    public function normalizePaymentStatus(string $pembayaran): string
     {
         if (stripos($pembayaran, 'transfer') !== false) {
             return 'Transfer';
@@ -84,7 +85,7 @@ class Order extends Database
         return 'COD';
     }
 
-    public static function normalizeStatus(string $status): string
+    public function normalizeStatus(string $status): string
     {
         if ($status === 'Lunas & Selesai') {
             return self::STATUS_DONE;
@@ -95,9 +96,9 @@ class Order extends Database
         return $status;
     }
 
-    public static function getStatusTextClass(string $status): string
+    public function getStatusTextClass(string $status): string
     {
-        $norm = self::normalizeStatus($status);
+        $norm = $this->normalizeStatus($status);
         if ($norm === self::STATUS_UNPAID) {
             return 'text-[#F87171]';
         }
@@ -195,7 +196,10 @@ class Order extends Database
             return [];
         }
 
-        $orderIds     = array_map(static fn($o) => (int) $o['id'], $orders);
+        $orderIds = [];
+        foreach ($orders as $o) {
+            $orderIds[] = (int) $o['id'];
+        }
         $placeholders = implode(', ', array_fill(0, count($orderIds), '?'));
         $itemStmt     = $this->conn->prepare(
             'SELECT * FROM `' . self::TABLE_ORDER_ITEMS . '` WHERE `order_id` IN (' . $placeholders . ') ORDER BY `id` ASC'
@@ -228,7 +232,10 @@ class Order extends Database
             return null;
         }
         $rawItems = $this->select(self::TABLE_ORDER_ITEMS, ['order_id' => $id], 'id ASC');
-        $items    = array_map([$this, 'formatOrderItem'], $rawItems);
+        $items    = [];
+        foreach ($rawItems as $it) {
+            $items[] = $this->formatOrderItem($it);
+        }
         return $this->hydrateOrder($order, $items);
     }
 
@@ -241,14 +248,14 @@ class Order extends Database
         $check    = $this->conn->prepare('SELECT 1 FROM `' . self::TABLE_ORDERS . '` WHERE `kode` = ? LIMIT 1');
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
-            $code = '#DB-' . $datePart . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $code = '#DB-' . $datePart . '-' . date('His') . rand(100, 999);
             $check->execute([$code]);
             if ($check->fetchColumn() === false) {
                 return $code;
             }
         }
 
-        return '#DB-' . $datePart . '-' . strtoupper(bin2hex(random_bytes(4)));
+        return '#DB-' . $datePart . '-' . uniqid();
     }
 
     protected function formatWaktuSekarang(): string
@@ -367,14 +374,14 @@ class Order extends Database
         $harga      = max(0, (int) ($payload['harga'] ?? 0));
         $qty        = max(1, (int) ($payload['qty'] ?? 1));
         $status     = (string) ($payload['status'] ?? self::STATUS_DONE);
-        $pembayaran = self::normalizePaymentStatus((string) ($payload['pembayaran'] ?? 'COD'));
+        $pembayaran = $this->normalizePaymentStatus((string) ($payload['pembayaran'] ?? 'COD'));
         $catatan    = trim((string) ($payload['catatan'] ?? ''));
         $proofPath  = trim((string) ($payload['bukti_transfer'] ?? ''));
 
         if ($pelanggan === '' || $noHp === '' || $alamat === '') {
             return null;
         }
-        if (!in_array($status, self::getValidStatuses(), true)) {
+        if (!in_array($status, $this->getValidStatuses(), true)) {
             $status = self::STATUS_DONE;
         }
 
@@ -408,7 +415,7 @@ class Order extends Database
      */
     public function updateStatus(int $orderId, string $status, int $userId): bool
     {
-        if (!in_array($status, self::getValidStatuses(), true)) {
+        if (!in_array($status, $this->getValidStatuses(), true)) {
             return false;
         }
         $existing = $this->findById(self::TABLE_ORDERS, $orderId);
@@ -419,7 +426,7 @@ class Order extends Database
         try {
             return $this->update(self::TABLE_ORDERS, [
                 'status'     => $status,
-                'pembayaran' => self::normalizePaymentStatus((string) ($existing['pembayaran'] ?? '')),
+                'pembayaran' => $this->normalizePaymentStatus((string) ($existing['pembayaran'] ?? '')),
                 'updated_by' => $userId,
             ], $orderId);
         } catch (Throwable $e) {
@@ -442,8 +449,8 @@ class Order extends Database
         if ($status === '') {
             $status = (string) ($existing['status'] ?? self::STATUS_PENDING);
         }
-        $status = self::normalizeStatus($status);
-        if (!in_array($status, self::getValidStatuses(), true)) {
+        $status = $this->normalizeStatus($status);
+        if (!in_array($status, $this->getValidStatuses(), true)) {
             return false;
         }
 
@@ -456,7 +463,7 @@ class Order extends Database
 
         $waktu      = trim((string) ($data['waktu'] ?? ($existing['waktu'] ?? '')));
         $catatan    = trim((string) ($data['catatan'] ?? ($existing['catatan'] ?? '')));
-        $pembayaran = self::normalizePaymentStatus((string) ($data['pembayaran'] ?? ($existing['pembayaran'] ?? 'Transfer')));
+        $pembayaran = $this->normalizePaymentStatus((string) ($data['pembayaran'] ?? ($existing['pembayaran'] ?? 'Transfer')));
 
         try {
             return $this->update(self::TABLE_ORDERS, [
