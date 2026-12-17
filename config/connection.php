@@ -1,82 +1,45 @@
 <?php
 /**
- * Konfigurasi koneksi database MySQL (PDO singleton) & fungsi utilitas global.
+ * Konfigurasi koneksi database MySQL (PDO) & fungsi utilitas global.
  */
 
-if (!defined('DB_HOST')) {
-    define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-}
-if (!defined('DB_USER')) {
-    define('DB_USER', getenv('DB_USER') ?: 'root');
-}
-if (!defined('DB_PASS')) {
-    define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'root');
-}
-if (!defined('DB_NAME')) {
-    define('DB_NAME', getenv('DB_NAME') ?: 'dapur_bahagia');
-}
-if (!defined('DB_CHARSET')) {
-    define('DB_CHARSET', getenv('DB_CHARSET') ?: 'utf8mb4');
-}
+date_default_timezone_set('Asia/Jakarta');
 
-if (!defined('BRAND_LOGO_URL')) {   
-    define('BRAND_LOGO_URL', 'images/logo.jpg');
-}
-if (!defined('BRAND_HERO_URL')) {
-    define('BRAND_HERO_URL', 'images/dimsum-mentai.jpg');
-}
-if (!defined('BRAND_EVENT_URL')) {
-    define('BRAND_EVENT_URL', 'images/mentaibg.jpg');
+// Konfigurasi database (disesuaikan dengan XAMPP / Laragon / MAMP)
+$servername = '127.0.0.1';
+$username   = 'root';
+$password   = 'root'; // Ganti menjadi 'root' jika memakai MAMP
+$dbname     = 'dapur_bahagia';
+
+// Konfigurasi path gambar brand
+if (!defined('BRAND_LOGO_URL'))  define('BRAND_LOGO_URL', 'images/logo.jpg');
+if (!defined('BRAND_HERO_URL'))  define('BRAND_HERO_URL', 'images/dimsum-mentai.jpg');
+if (!defined('BRAND_EVENT_URL')) define('BRAND_EVENT_URL', 'images/mentaibg.jpg');
+
+// Koneksi database PDO menggunakan variabel $conn
+try {
+    $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8mb4", $username, $password);
+    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+    $conn->exec("SET time_zone = '+07:00'");
+} catch (PDOException $e) {
+    error_log('[Dapur Bahagia] Database connection failed: ' . $e->getMessage());
+    if (defined('API_REQUEST') && API_REQUEST) {
+        json_response(500, 'Koneksi database gagal. Silakan coba beberapa saat lagi.', null);
+    }
+    http_response_code(500);
+    die('Koneksi database gagal. Pastikan MySQL aktif dan database <strong>' . e($dbname) . '</strong> sudah di-import.');
 }
 
 /**
- * Mengembalikan instance koneksi PDO MySQL tunggal (singleton) per request.
+ * Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
+ * tanpa menggunakan pola singleton.
  */
 function get_pdo(): PDO
 {
-    static $pdo = null;
-    if ($pdo instanceof PDO) {
-        return $pdo;
-    }
-
-    if (!extension_loaded('pdo_mysql') || !class_exists('PDO')) {
-        error_log('[Dapur Bahagia] PHP extension pdo_mysql is not enabled.');
-        if (defined('API_REQUEST') && API_REQUEST) {
-            json_response(500, 'Ekstensi database server belum aktif. Hubungi administrator.', null);
-        }
-        http_response_code(500);
-        die(
-            '<div style="font-family:sans-serif;padding:24px;max-width:680px;margin:40px auto;background:#1B3123;color:#fff;border-radius:16px;line-height:1.6;">'
-            . '<h2 style="margin-top:0;color:#F5B041;">Ekstensi PHP PDO MySQL Belum Aktif</h2>'
-            . '<p>Server PHP belum mengaktifkan ekstensi <code>pdo_mysql</code>.</p>'
-            . '</div>'
-        );
-    }
-
-    $dsn = sprintf('mysql:host=%s;dbname=%s;charset=%s', DB_HOST, DB_NAME, DB_CHARSET);
-    $options = [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ];
-
-    try {
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
-        $pdo->exec("SET time_zone = '+07:00'");
-        return $pdo;
-    } catch (PDOException $e) {
-        error_log('[Dapur Bahagia] Database connection failed: ' . $e->getMessage());
-        if (defined('API_REQUEST') && API_REQUEST) {
-            json_response(500, 'Layanan sedang mengalami gangguan koneksi database. Silakan coba beberapa saat lagi.', null);
-        }
-        http_response_code(500);
-        die(
-            '<div style="font-family:sans-serif;padding:24px;max-width:640px;margin:40px auto;background:#1B3123;color:#fff;border-radius:16px;">'
-            . '<h2 style="margin-top:0;color:#F5B041;">Koneksi Database Gagal</h2>'
-            . '<p>Pastikan layanan MySQL aktif dan database <strong>' . e(DB_NAME) . '</strong> sudah di-import dari file <code>database.sql</code>.</p>'
-            . '</div>'
-        );
-    }
+    global $conn;
+    return $conn;
 }
 
 /**
@@ -113,54 +76,59 @@ function json_response(int $status, string $message, mixed $data = []): void
 /**
  * Render ikon SVG dari file terpisah di images/icons/<nama>.svg.
  */
-function icon_svg(string $name, string $class = '', string $id = ''): string
+function icon_svg($name, $class = '', $id = '')
 {
-    static $svgCache = [];
+    // Ambil nama filenya saja agar tidak bisa menyelipkan nama folder (seperti ../)
+    $safeName = basename($name);
+    $path = __DIR__ . '/../images/icons/' . $safeName . '.svg';
 
-    $safeName = preg_replace('/[^a-z0-9_]/i', '', $name);
-    if ($safeName === '') {
+    if (!is_file($path)) {
         return '';
     }
 
-    if (!isset($svgCache[$safeName])) {
-        $viewBox = '0 0 24 24';
-        $inner   = '';
-        $path    = __DIR__ . '/../images/icons/' . $safeName . '.svg';
-
-        if (is_file($path)) {
-            $raw = (string) file_get_contents($path);
-            if (preg_match('/<svg\b([^>]*)>(.*?)<\/svg>/is', $raw, $m)) {
-                if (preg_match('/\bviewBox\s*=\s*["\']([^"\']+)["\']/i', $m[1], $vb)) {
-                    $viewBox = trim($vb[1]);
-                }
-                $inner = trim($m[2]);
-            }
-        }
-
-        $svgCache[$safeName] = [
-            'viewBox' => $viewBox,
-            'inner'   => $inner,
-        ];
+    // Baca file SVG sebagai elemen HTML/XML
+    $dom = new DOMDocument();
+    if (!@$dom->load($path)) {
+        return '';
     }
 
-    $idAttr = $id !== '' ? ' id="' . e($id) . '"' : '';
-    $cls    = trim('inline-block w-[1em] h-[1em] shrink-0 align-middle ' . $class);
-    $entry  = $svgCache[$safeName];
+    $svg = $dom->getElementsByTagName('svg')->item(0);
+    if (!$svg) {
+        return '';
+    }
 
-    return '<svg' . $idAttr . ' data-icon-name="' . e($safeName) . '" class="' . e($cls) . '" viewBox="' . e($entry['viewBox']) . '" fill="currentColor" aria-hidden="true">'
-        . $entry['inner']
-        . '</svg>';
+    // Hapus ukuran bawaan agar mengikuti ukuran dari class CSS
+    $svg->removeAttribute('width');
+    $svg->removeAttribute('height');
+
+    // Tambahkan atribut class, warna, dan id (jika ada)
+    $cls = trim('inline-block w-[1em] h-[1em] shrink-0 align-middle ' . $class); //hubungkan dengan tailwind di style.php
+    $svg->setAttribute('data-icon-name', $safeName);
+    $svg->setAttribute('class', $cls);
+    $svg->setAttribute('fill', 'currentColor');
+    $svg->setAttribute('aria-hidden', 'true');
+
+    if ($id !== '') {
+        $svg->setAttribute('id', $id);
+    }
+
+    return $dom->saveXML($svg);
 }
 
 /**
  * Validasi format nomor telepon / WA (10-15 digit angka).
  */
-function is_valid_phone(string $phone): bool
+function is_valid_phone($phone)
 {
-    $trimmed = trim($phone);
-    if ($trimmed === '' || !preg_match('/^[0-9+\-\s]+$/', $trimmed)) {
+    // Hapus spasi, tanda strip (-), dan tanda plus (+)
+    $angka = str_replace([' ', '-', '+'], '', trim($phone));
+
+    // Cek apakah sisanya benar-benar angka semua (0-9)
+    if (!ctype_digit($angka)) {
         return false;
     }
-    $digits = preg_replace('/[\s\-+]/', '', $trimmed);
-    return preg_match('/^[0-9]{10,15}$/', (string) $digits) === 1;
+
+    // Cek apakah jumlah digitnya antara 10 sampai 15
+    $panjang = strlen($angka);
+    return $panjang >= 10 && $panjang <= 15;
 }

@@ -109,18 +109,19 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     });
   }
 
-  window.iconSvg = function (name, extraClass, id) {
-    var safe = String(name || '').replace(/[^a-z0-9_]/gi, '');
-    if (!safe) return '';
-    var cls = 'inline-block w-[1em] h-[1em] shrink-0 align-middle' + (extraClass ? ' ' + extraClass : '');
-    var idAttr = id ? ' id="' + String(id).replace(/"/g, '&quot;') + '"' : '';
-    var cached = window.__svgIconCache[safe];
-    if (!cached) {
-      setTimeout(function () { hydratePendingIcons(safe); }, 0);
-    }
-    var viewBox = cached ? cached.viewBox : '0 0 24 24';
-    var inner = cached ? cached.inner : '';
-    return '<svg' + idAttr + ' data-icon-name="' + safe + '" class="' + cls + '" viewBox="' + viewBox + '" fill="currentColor" aria-hidden="true">' + inner + '</svg>';
+  window.setIconSvg = function ($el, newName) {
+    if (!$el || !$el.length) return;
+    var safe = cleanIconName(newName);
+    if (!safe) return;
+    $el.attr('data-icon-name', safe);
+    ensureIconLoaded(safe).then(function (entry) {
+      if (!entry) return;
+      $el.each(function () {
+        if (this.getAttribute('data-icon-name') === safe) {
+          applySvgDataToElement(this, entry);
+        }
+      });
+    });
   };
 
   window.setIconSvg = function ($el, newName) {
