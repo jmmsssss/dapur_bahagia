@@ -1,7 +1,4 @@
-<?php
-/**
- * Pengelolaan PHP Session & Proteksi Akses Halaman/API.
- */
+<?php //Pengelolaan PHP Session & Proteksi Akses Halaman/API.
 
 require_once __DIR__ . '/connection.php';
 
