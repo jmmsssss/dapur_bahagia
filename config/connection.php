@@ -45,11 +45,11 @@ function get_pdo()
 
 /**
  * Helper sanitasi output HTML (XSS prevention). [best practice]
- * Note: XSS adalah singkatan dari Cross-Site Scripting, yaitu serangan yang memanfaatkan celah keamanan pada aplikasi web untuk menyisipkan kode berbahaya (biasanya JavaScript) ke dalam halaman web yang ditampilkan kepada pengguna. Fungsi ini membantu mencegah serangan XSS dengan mengubah karakter-karakter khusus (<, >, &, ", ') menjadi teks HTML yang aman.
-*/
+ * Note: XSS adalah serangan yang memanfaatkan celah keamanan pada aplikasi web untuk menyisipkan kode berbahaya (biasanya JavaScript
+ */
 function e($value)
 {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah ke string agar tidak error jika null dan mencegah XSS
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah (<, >, &, ", ') ke string agar tidak error jika null dan mencegah XSS
 }
 
 // Format angka ke mata uang Rupiah.

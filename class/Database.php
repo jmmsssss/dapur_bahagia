@@ -31,19 +31,19 @@ class Database
         $this->conn = null;
     }
 
-    // Ambil semua data dari satu tabel (query langsung, tanpa query builder rumit)
+    // Ambil semua data dari satu tabel
     public function select($tabel)
     {
-        $stmt = $this->conn->query("SELECT * FROM `{$tabel}`");
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = $this->conn->query("SELECT * FROM {$tabel}");
+        return $stmt->fetchAll(); // tarik semua baris data dari hasil query
     }
 
     // Ambil satu baris data berdasarkan primary key id
     public function findById($tabel, $id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM `{$tabel}` WHERE `id` = ? LIMIT 1");
-        $stmt->execute([(int) $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt = $this->conn->prepare("SELECT * FROM {$tabel} WHERE id = ? LIMIT 1");
+        $stmt->execute([(int) $id]); //prepare() + masukkan isi $array ke '?' sesuai urutan
+        $row = $stmt->fetch(); // tarik satu baris data dari hasil query
         return $row ? $row : null;
     }
 
@@ -58,16 +58,17 @@ class Database
         $placeholders = [];
         $values       = [];
 
-        foreach ($data as $col => $val) {
-            $columns[]      = "`{$col}`";
+        foreach ($data as $col => $val) { // array data diambil setiap isinya: nama $col dan nilainya $val
+            $columns[]      = $col;
             $placeholders[] = '?';
             $values[]       = $val;
         }
 
-        $sql = "INSERT INTO `{$tabel}` (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ")";
+        //implode ($pemisah, $array) untuk menggabungkan array menjadi string, misal ['a', 'b', 'c'] menjadi "a, b, c"
+        $sql = "INSERT INTO {$tabel} (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ")";
 
         $stmt = $this->conn->prepare($sql);
-        if (!$stmt->execute($values)) {
+        if (!$stmt->execute($values)) { // eksekusi query bersama pengecekan (jika gagal eksekusi query, kembalikan false)
             return false;
         }
 
@@ -86,12 +87,12 @@ class Database
         $values = [];
 
         foreach ($data as $col => $val) {
-            $sets[]   = "`{$col}` = ?";
+            $sets[]   = "{$col} = ?";
             $values[] = $val;
         }
 
-        $values[] = (int) $id;
-        $sql      = "UPDATE `{$tabel}` SET " . implode(', ', $sets) . " WHERE `id` = ?";
+        $values[] = (int) $id; // menambah id di urutan terakhir $values agar sejajar dengan tanda '?' milik "WHERE id = ?"
+        $sql      = "UPDATE {$tabel} SET " . implode(', ', $sets) . " WHERE id = ?";
 
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute($values);
@@ -104,7 +105,7 @@ class Database
             return false;
         }
 
-        $sql  = "DELETE FROM `{$tabel}` WHERE `id` = ?";
+        $sql  = "DELETE FROM {$tabel} WHERE id = ?";
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute([(int) $id]);
     }
