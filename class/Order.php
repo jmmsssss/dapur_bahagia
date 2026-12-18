@@ -183,13 +183,11 @@ class Order extends Database
         $sql .= ' ORDER BY o.`id` DESC';
 
         if ($limit > 0) {
-            $sql     .= ' LIMIT ?';
-            $params[] = $limit;
+            $sql .= ' LIMIT ' . (int) $limit;
         }
 
         $stmt = $this->conn->prepare($sql);
-        $this->bindValues($stmt, $params);
-        $stmt->execute();
+        $stmt->execute($params);
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         if (empty($orders)) {
@@ -204,8 +202,7 @@ class Order extends Database
         $itemStmt     = $this->conn->prepare(
             'SELECT * FROM `' . self::TABLE_ORDER_ITEMS . '` WHERE `order_id` IN (' . $placeholders . ') ORDER BY `id` ASC'
         );
-        $this->bindValues($itemStmt, $orderIds);
-        $itemStmt->execute();
+        $itemStmt->execute($orderIds);
         $rawItems = $itemStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $itemsByOrder = [];

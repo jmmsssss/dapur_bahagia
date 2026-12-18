@@ -256,8 +256,7 @@ class Menu extends Database
             }
 
             $stmt = $this->conn->prepare('DELETE FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ?');
-            $stmt->bindValue(1, $menuId, PDO::PARAM_INT);
-            $stmt->execute();
+            $stmt->execute([$menuId]);
 
             $this->saveMenuVariants($menuId, $harga, $variants, $userId, $oldDescByName);
             $this->conn->commit();
@@ -279,8 +278,7 @@ class Menu extends Database
         $sql = 'SELECT * FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ? ORDER BY `id` ASC';
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute([$userId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         foreach ($rows as &$r) {
@@ -298,8 +296,7 @@ class Menu extends Database
     {
         $sql  = 'SELECT COALESCE(SUM(`qty`), 0) AS total_qty FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ?';
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute([$userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         return (int) ($row['total_qty'] ?? 0);
     }
@@ -340,10 +337,7 @@ class Menu extends Database
         $stmt = $this->conn->prepare(
             'SELECT `id`, `qty` FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ? AND `menu_id` = ? AND `varian_nama` = ? LIMIT 1'
         );
-        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
-        $stmt->bindValue(2, $menuId, PDO::PARAM_INT);
-        $stmt->bindValue(3, $selectedVarianNama, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt->execute([$userId, $menuId, $selectedVarianNama]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
         if ($existing) {
@@ -378,9 +372,7 @@ class Menu extends Database
         $stmt = $this->conn->prepare(
             'SELECT `id`, `qty` FROM `' . self::TABLE_CART_ITEMS . '` WHERE `id` = ? AND `user_id` = ? LIMIT 1'
         );
-        $stmt->bindValue(1, $cartItemId, PDO::PARAM_INT);
-        $stmt->bindValue(2, $userId, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute([$cartItemId, $userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
         if (!$row) {
@@ -402,9 +394,7 @@ class Menu extends Database
         $stmt = $this->conn->prepare(
             'DELETE FROM `' . self::TABLE_CART_ITEMS . '` WHERE `id` = ? AND `user_id` = ?'
         );
-        $stmt->bindValue(1, $cartItemId, PDO::PARAM_INT);
-        $stmt->bindValue(2, $userId, PDO::PARAM_INT);
-        return $stmt->execute() && $stmt->rowCount() > 0;
+        return $stmt->execute([$cartItemId, $userId]) && $stmt->rowCount() > 0;
     }
 
     /**
@@ -413,7 +403,6 @@ class Menu extends Database
     public function clearCart(int $userId): bool
     {
         $stmt = $this->conn->prepare('DELETE FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ?');
-        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
-        return $stmt->execute();
+        return $stmt->execute([$userId]);
     }
 }
