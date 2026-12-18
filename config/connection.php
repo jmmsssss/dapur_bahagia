@@ -35,7 +35,7 @@ function get_pdo()
  */
 function e($value)
 {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah (<, >, &, ", ') ke string agar tidak error jika null dan mencegah XSS
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah (<, >, &, ", ') ke string agar tidak error jika null
 }
 
 // Format angka ke mata uang Rupiah.
