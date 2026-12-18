@@ -28,6 +28,7 @@ class Database
 
     /**
      * Inisialisasi referensi koneksi PDO singleton saat objek dibuat.
+     * Note: Singleton adalah class yang cuma bisa create 1 jenis objek aja
      */
     public function __construct(?PDO $externalConn = null)
     {
