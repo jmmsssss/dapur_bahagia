@@ -6,14 +6,16 @@ $activeNav       = $activeNav ?? 'home';
 $loggedInUser    = current_user();
 $headerCartCount = 0;
 
+//sesuaikan jumlah cart dengan user yang sedang login
 if ($loggedInUser !== null) {
     $menuHeaderModel = new Menu();
     $headerCartCount = $menuHeaderModel->getCartCount($loggedInUser['id']);
 }
 
+//periksa aktifnya halaman keranjang, checkout, atau payment untuk menandai tombol keranjang di header
 $isCartPage = in_array($activeNav, ['cart', 'checkout', 'payment'], true);
 
-function nav_link_class(bool $active): string
+function nav_link_class(bool $active): string //helper local pengembali warna tailwind sesuai status menu
 {
     return 'font-semibold text-[14px] leading-[20px] whitespace-nowrap shrink-0 transition-colors duration-100 '
         . ($active ? 'text-[#FFFFFF]' : 'text-[#D5E0D8] hover:text-[#FFFFFF]');
@@ -56,7 +58,8 @@ function nav_link_class(bool $active): string
       <a
         href="keranjang.php"
         aria-label="Keranjang Belanja"
-        class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full transition-colors duration-100 whitespace-nowrap shrink-0 <?= $isCartPage
+        class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full transition-colors duration-100 whitespace-nowrap shrink-0
+          <?= $isCartPage
             ? 'bg-[#D95221] text-[#FFFFFF] border border-[#D95221] hover:bg-[#C0461A]'
             : 'bg-[#1B3123] text-[#FFFFFF] border border-[#2C4A37] hover:bg-[#243F2E]' ?>"
       >
