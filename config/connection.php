@@ -20,20 +20,7 @@ try {
     $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false); //secure prepared statements (cegah serangan SQL injection)
     $conn->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
-    error_log('[Dapur Bahagia] Database connection failed: ' . $e->getMessage()); // Log error ke console
-    if (defined('API_REQUEST') && API_REQUEST) {
-        json_response(500, 'Koneksi database gagal. Silakan coba beberapa saat lagi.', null); // Respons JSON untuk request API mysql
-    }
-    http_response_code(500);
-    die(
-        '<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>Koneksi Database Gagal</title>'
-        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />'
-        . '</head><body style="font-family:sans-serif;padding:24px;background:#FCF9F2;color:#231F1D;">'
-        . '<div style="display:flex;align-items:center;gap:8px;color:#C62828;">'
-        . '<span class="material-symbols-outlined">error</span>'
-        . '<span>Koneksi database gagal. Pastikan MySQL aktif dan database <strong>' . e($dbname) . '</strong> sudah di-import.</span>'
-        . '</div></body></html>'
-    );
+    echo "Koneksi database gagal: " . $e->getMessage();
 }
 
 // Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
