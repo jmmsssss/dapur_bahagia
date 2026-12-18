@@ -19,7 +19,9 @@ try {
     $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); //default fetch mode
     $conn->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
-    echo "Koneksi database gagal: " . $e->getMessage();
+    error_log('Koneksi database gagal: ' . $e->getMessage());
+    http_response_code(500);
+    die('Koneksi database gagal. Silakan periksa konfigurasi database dan coba lagi.');
 }
 
 // Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
