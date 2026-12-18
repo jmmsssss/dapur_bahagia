@@ -26,59 +26,59 @@ class Database
         self::TABLE_CART_ITEMS,
     ];
 
-    /**
-     * Inisialisasi referensi koneksi PDO singleton saat objek dibuat.
-     * Note: Singleton adalah class yang cuma bisa create 1 jenis objek aja
-     */
-    public function __construct(?PDO $externalConn = null)
+    // Inisialisasi koneksi PDO saat objek database dibuat.
+
+    public function __construct()
     {
-        $this->conn = ($externalConn instanceof PDO) ? $externalConn : get_pdo();
+        $this->conn = get_pdo();
     }
 
-    /**
-     * Lepaskan referensi objek saat siklus hidup berakhir (tidak menutup singleton global).
-     */
+    // Lepaskan referensi objek saat siklus hidup berakhir.
     public function __destruct()
     {
         $this->conn = null;
     }
 
-    protected function validateTable(string $tabel): string
+    // Mencegah SQL Injection dengan validasi menjaga nama tabel & kolom (struktur), sementara prepared statement + bindValue menjaga isinya (data) [best practice]
+    protected function validateTable(string $tabel): string // konfirmasi apakah nama tabel ada di allowedTables
     {
-        if (!in_array($tabel, $this->allowedTables, true)) {
+        if (!in_array($tabel, $this->allowedTables, true)) { 
             throw new PDOException('Nama tabel tidak valid.');
         }
         return $tabel;
     }
-
-    protected function validateIdentifier(string $column): string
+    protected function validateIdentifier(string $column): string //memvalidasi nama tabel yang diizinkan
     {
         $len = strlen($column);
         if ($len === 0) {
             throw new PDOException('Nama kolom tidak valid.');
         }
         $first = $column[0];
-        if (!ctype_alpha($first) && $first !== '_') {
+        if (!ctype_alpha($first) && $first !== '_') { //pastikan karakter pertama adalah huruf atau underscore
             throw new PDOException('Nama kolom tidak valid.');
         }
         for ($i = 1; $i < $len; $i++) {
             $ch = $column[$i];
-            if (!ctype_alnum($ch) && $ch !== '_') {
+            if (!ctype_alnum($ch) && $ch !== '_') { //pastikan karakter berikutnya adalah huruf, angka, atau underscore
                 throw new PDOException('Nama kolom tidak valid.');
             }
         }
         return $column;
     }
-
-    /**
-     * Bind parameter positional (?) PDO sesuai tipe data PHP (aman untuk LIMIT ? dan NULL).
-     */
-    protected function bindValues(PDOStatement $stmt, array $values): void
+    protected function bindValues(PDOStatement $stmt, array $values): void // Mengisi setiap tanda ? di query dengan nilai asli sesuai tipe datanya. [best practice]
+// Note: stmt adalah objek PDOStatement yang sudah di-prepare (teks $sql dikunci dulu lewat prepare), values adalah array berisi nilai-nilai untuk bindValue
     {
-        foreach (array_values($values) as $idx => $val) {
+        foreach (array_values($values) as $idx => $val) { // looping berdasarkan jumlah '?' di query SQL, yang kemudian akan diisi tipe data sesuai value yang diberikan.
+// Note: array_values() reset indeks ke 0, jadi bisa ditambahkan 1 untuk menyesuaikan posisi bindValue yang selalu dimulai dari 1.
             $pos = $idx + 1;
             if ($val === null) {
                 $stmt->bindValue($pos, null, PDO::PARAM_NULL);
+                /*
+                 * $stmt->bindValue($pos, $val, $type);
+                 * $pos: Urutan tanda ? di query (misal 1, 2, dst.)
+                 * $val: Data aslinya yang mau dimasukkan (misal 'dimsum' atau 5)
+                 * $type: Label tipe datanya untuk PDO (misal PDO::PARAM_STR atau PDO::PARAM_INT)
+                 */
             } elseif (is_int($val)) {
                 $stmt->bindValue($pos, $val, PDO::PARAM_INT);
             } elseif (is_bool($val)) {
@@ -89,9 +89,7 @@ class Database
         }
     }
 
-    /**
-     * Method Generik SELECT dengan PDO Prepared Statement.
-     */
+    // Method Generik SELECT dengan PDO Prepared Statement.
     public function select(string $tabel, array $where = [], string $orderBy = '', int $limit = 0): array
     {
         $tabel  = $this->validateTable($tabel);
@@ -130,9 +128,7 @@ class Database
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
-    /**
-     * Ambil satu baris berdasarkan Primary Key `id`.
-     */
+    // Ambil satu baris berdasarkan Primary Key `id`.
     public function findById(string $tabel, int $id): ?array
     {
         $rows = $this->select($tabel, ['id' => $id], '', 1);

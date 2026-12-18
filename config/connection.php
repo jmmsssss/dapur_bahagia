@@ -1,14 +1,10 @@
-<?php
-/**
- * Konfigurasi koneksi database MySQL (PDO) & fungsi utilitas global.
- */
-
+<?php // Konfigurasi koneksi database MySQL (PDO) & fungsi utilitas global.
 date_default_timezone_set('Asia/Jakarta');
 
-// Konfigurasi database (disesuaikan dengan XAMPP / Laragon / MAMP)
+// Konfigurasi database (disesuaikan dengan XAMPP / Laragon)
 $servername = '127.0.0.1';
 $username   = 'root';
-$password   = 'root'; // Ganti menjadi 'root' jika memakai MAMP
+$password   = 'root';
 $dbname     = 'dapur_bahagia';
 
 // Konfigurasi path gambar brand
@@ -40,9 +36,7 @@ try {
     );
 }
 
-/**
- * Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
- */
+// Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
 function get_pdo(): PDO
 {
     global $conn;
@@ -50,25 +44,21 @@ function get_pdo(): PDO
 }
 
 /**
- * Helper sanitasi output HTML (XSS prevention).
+ * Helper sanitasi output HTML (XSS prevention). [best practice]
  * Note: XSS adalah singkatan dari Cross-Site Scripting, yaitu serangan yang memanfaatkan celah keamanan pada aplikasi web untuk menyisipkan kode berbahaya (biasanya JavaScript) ke dalam halaman web yang ditampilkan kepada pengguna. Fungsi ini membantu mencegah serangan XSS dengan mengubah karakter-karakter khusus (<, >, &, ", ') menjadi teks HTML yang aman.
- */
+*/
 function e(mixed $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah ke string agar tidak error jika null dan mencegah XSS
 }
 
-/**
- * Format angka ke mata uang Rupiah.
- */
+// Format angka ke mata uang Rupiah.
 function format_rupiah(int|float|string $angka): string
 {
     return 'Rp ' . number_format((float) $angka, 0, ',', '.');
 }
 
-/**
- * Respons JSON terstandar untuk seluruh endpoint di folder api/.
- */
+// Respons JSON terstandar untuk seluruh endpoint di folder api/.
 function json_response(int $status, string $message, mixed $data = []): void
 {
     http_response_code($status);
@@ -81,9 +71,7 @@ function json_response(int $status, string $message, mixed $data = []): void
     exit;
 }
 
-/**
- * Render ikon Google Fonts Material Symbols Outlined melalui CDN.
- */
+// Render ikon Google Fonts Material Symbols Outlined melalui CDN.
 function icon_svg($name, $class = '', $id = '')
 {
     $safeName = trim(basename((string) $name));
@@ -92,7 +80,7 @@ function icon_svg($name, $class = '', $id = '')
     }
 
     $cls = trim('material-symbols-outlined inline-flex items-center justify-center leading-none select-none align-middle ' . $class);
-    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : ''; //if-else singkat
+    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : '';
     // if ($id !== '') {
     //     $idAttr = ' id="' . e($id) . '"';
     // } else {
@@ -102,9 +90,7 @@ function icon_svg($name, $class = '', $id = '')
     return '<span class="' . e($cls) . '"' . $idAttr . ' aria-hidden="true">' . e($safeName) . '</span>';
 }
 
-/**
- * Validasi format nomor telepon / WA (10-15 digit angka).
- */
+// Validasi format nomor telepon / WA (10-15 digit angka).
 function is_valid_phone($phone)
 {
     // Hapus spasi, tanda strip (-), dan tanda plus (+)
