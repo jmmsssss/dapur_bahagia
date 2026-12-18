@@ -60,13 +60,14 @@ function json_response($status, $message, $data = [])
 // Render ikon Google Fonts Material Symbols Outlined melalui CDN.
 function icon_svg($name, $class = '', $id = '')
 {
-    $safeName = trim(basename((string) $name));
+    $safeName = trim(basename((string) $name)); //menghapus spasi di awal dan akhir nama ikon, serta menghapus path jika ada
     if ($safeName === '') {
         return '';
     }
 
     $cls = trim('material-symbols-outlined inline-flex items-center justify-center leading-none select-none align-middle ' . $class);
-    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : '';
+    $idAttr = ($id !== '') ? ' id="' . e($id) . '"' : ''; //rakit elemen <span> material-symbols-outlined dengan atribut id jika ada, agar bisa diakses via CSS / JS
+    
     // if ($id !== '') {
     //     $idAttr = ' id="' . e($id) . '"';
     // } else {
@@ -79,10 +80,8 @@ function icon_svg($name, $class = '', $id = '')
 // Validasi format nomor telepon / WA (10-15 digit angka).
 function is_valid_phone($phone)
 {
-    // Hapus spasi, tanda strip (-), dan tanda plus (+)
-    $angka = str_replace([' ', '-', '+'], '', trim($phone));
+    $angka = str_replace([' ', '-', '+'], '', trim($phone)); //hapus spasi, tanda strip (-), dan tanda plus (+)
 
-    // Cek apakah sisanya benar-benar angka semua (0-9)
     if (!ctype_digit($angka)) { //periksa apakah semua karakter adalah digit
         return false;
     }
