@@ -17,7 +17,6 @@ try {
     $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8mb4", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); //error handling
     $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); //default fetch mode
-    $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false); //secure prepared statements (cegah serangan SQL injection)
     $conn->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
     echo "Koneksi database gagal: " . $e->getMessage();
