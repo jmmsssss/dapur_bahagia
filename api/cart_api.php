@@ -7,7 +7,7 @@ $method  = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $menuObj = new Menu();
 $userId  = current_user_id();
 
-function build_cart_payload(Menu $menuObj, int $userId): array
+function build_cart_payload($menuObj, $userId)
 {
     $items      = $menuObj->getCartItems($userId);
     $totalItems = 0;

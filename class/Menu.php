@@ -93,7 +93,8 @@ class Menu extends Database
             return [];
         }
 
-        $allVariants    = $this->select(self::TABLE_MENU_VARIANTS, [], 'id ASC');
+        $stmtVars    = $this->conn->query('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` ORDER BY `id` ASC');
+        $allVariants = $stmtVars->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $variantsByMenu = [];
         foreach ($allVariants as $v) {
             $variantsByMenu[(int) $v['menu_id']][] = $this->formatVariant($v);
@@ -126,13 +127,15 @@ class Menu extends Database
     /**
      * Ambil satu menu beserta daftar variannya berdasarkan ID.
      */
-    public function getByIdWithVariants(int $id): ?array
+    public function getByIdWithVariants($id)
     {
         $menu = $this->findById(self::TABLE_MENUS, $id);
         if (!$menu) {
             return null;
         }
-        $variants          = $this->select(self::TABLE_MENU_VARIANTS, ['menu_id' => $id], 'id ASC');
+        $stmtVar = $this->conn->prepare('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ? ORDER BY `id` ASC');
+        $stmtVar->execute([(int) $id]);
+        $variants          = $stmtVar->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $formattedVariants = [];
         foreach ($variants as $v) {
             $formattedVariants[] = $this->formatVariant($v);
@@ -148,7 +151,7 @@ class Menu extends Database
     /**
      * Buat menu baru + varian awal dalam transaksi atomik.
      */
-    public function createMenuWithVariants(array $data, array $variants, int $userId): int|false
+    public function createMenuWithVariants($data, $variants, $userId)
     {
         $nama = trim((string) ($data['nama'] ?? ''));
         if ($nama === '') {
@@ -200,7 +203,7 @@ class Menu extends Database
             $this->saveMenuVariants((int) $menuId, $harga, $variants, $userId);
             $this->conn->commit();
             return (int) $menuId;
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             if ($this->conn->inTransaction()) {
                 $this->conn->rollBack();
             }
@@ -249,7 +252,9 @@ class Menu extends Database
                 return false;
             }
 
-            $oldVariants   = $this->select(self::TABLE_MENU_VARIANTS, ['menu_id' => $menuId], 'id ASC');
+            $stmtOld = $this->conn->prepare('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ? ORDER BY `id` ASC');
+            $stmtOld->execute([(int) $menuId]);
+            $oldVariants = $stmtOld->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $oldDescByName = [];
             foreach ($oldVariants as $ov) {
                 $oldDescByName[strtolower(trim((string) $ov['nama']))] = (string) $ov['deskripsi'];
@@ -261,7 +266,7 @@ class Menu extends Database
             $this->saveMenuVariants($menuId, $harga, $variants, $userId, $oldDescByName);
             $this->conn->commit();
             return true;
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             if ($this->conn->inTransaction()) {
                 $this->conn->rollBack();
             }

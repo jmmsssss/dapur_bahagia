@@ -25,7 +25,7 @@ class User extends Database
     /**
      * Cari akun berdasarkan email atau username dengan Prepared Statement.
      */
-    public function findByIdentifier(string $identifier): ?array
+    public function findByIdentifier($identifier)
     {
         $clean = trim($identifier);
         $sql   = 'SELECT * FROM `' . self::TABLE_USERS . '` WHERE `email` = ? OR `username` = ? LIMIT 1';

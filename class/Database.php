@@ -31,43 +31,20 @@ class Database
         $this->conn = null;
     }
 
-    // Ambil banyak data dari tabel (bisa pakai kondisi WHERE, ORDER BY, dan LIMIT)
-    public function select($tabel, $where = [], $orderBy = '', $limit = 0)
+    // Ambil semua data dari satu tabel (query langsung, tanpa query builder rumit)
+    public function select($tabel)
     {
-        $sql    = "SELECT * FROM `{$tabel}`";
-        $values = [];
-
-        // Susun klausa WHERE jika ada filter array asosiatif ['kolom' => 'nilai']
-        if (!empty($where)) {
-            $clauses = [];
-            foreach ($where as $col => $val) {
-                $clauses[] = "`{$col}` = ?";
-                $values[]  = $val;
-            }
-            $sql .= ' WHERE ' . implode(' AND ', $clauses);
-        }
-
-        // Tambahkan pengurutan jika diisi, misal: 'id DESC'
-        if ($orderBy !== '') {
-            $sql .= ' ORDER BY ' . $orderBy;
-        }
-
-        // Batasi jumlah baris jika $limit > 0
-        if ($limit > 0) {
-            $sql .= ' LIMIT ' . (int) $limit;
-        }
-
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute($values);
-
+        $stmt = $this->conn->query("SELECT * FROM `{$tabel}`");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     // Ambil satu baris data berdasarkan primary key id
     public function findById($tabel, $id)
     {
-        $rows = $this->select($tabel, ['id' => (int) $id], '', 1);
-        return $rows[0] ?? null;
+        $stmt = $this->conn->prepare("SELECT * FROM `{$tabel}` WHERE `id` = ? LIMIT 1");
+        $stmt->execute([(int) $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ? $row : null;
     }
 
     // Simpan data baru ke tabel dari array asosiatif ['kolom' => 'nilai']

@@ -9,22 +9,22 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-function is_logged_in(): bool
+function is_logged_in()
 {
     return !empty($_SESSION['user_id']) && !empty($_SESSION['role']);
 }
 
-function is_owner(): bool
+function is_owner()
 {
     return is_logged_in() && ($_SESSION['role'] ?? '') === 'owner';
 }
 
-function current_user_id(): ?int
+function current_user_id()
 {
     return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
 }
 
-function current_user(): ?array
+function current_user()
 {
     if (!is_logged_in()) {
         return null;
@@ -38,7 +38,7 @@ function current_user(): ?array
     ];
 }
 
-function sanitize_local_redirect(string $rawRedirect, string $fallback = 'landing.php'): string
+function sanitize_local_redirect($rawRedirect, $fallback = 'landing.php')
 {
     $allowedPages = [
         'landing.php',
@@ -67,7 +67,7 @@ function sanitize_local_redirect(string $rawRedirect, string $fallback = 'landin
     return $page . $query;
 }
 
-function cek_login(): void
+function cek_login()
 {
     if (!is_logged_in()) {
         $target   = sanitize_local_redirect((string) ($_SERVER['REQUEST_URI'] ?? ''), '');
@@ -77,7 +77,7 @@ function cek_login(): void
     }
 }
 
-function cek_owner(): void
+function cek_owner()
 {
     cek_login();
     if (!is_owner()) {
@@ -86,7 +86,7 @@ function cek_owner(): void
     }
 }
 
-function api_require_login(): void
+function api_require_login()
 {
     if (!is_logged_in()) {
         json_response(401, 'Sesi berakhir atau Anda belum login. Silakan masuk terlebih dahulu.', [
@@ -95,7 +95,7 @@ function api_require_login(): void
     }
 }
 
-function api_require_owner(): void
+function api_require_owner()
 {
     api_require_login();
     if (!is_owner()) {

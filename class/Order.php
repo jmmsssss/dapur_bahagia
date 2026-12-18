@@ -19,9 +19,9 @@ class Order extends Database
 
     private $statusChecked = false;
 
-    public function __construct(?PDO $externalConn = null)
+    public function __construct()
     {
-        parent::__construct($externalConn);
+        parent::__construct();
         $this->ensureStatusEnumSupportsDone();
     }
 
@@ -55,7 +55,7 @@ class Order extends Database
                     "ALTER TABLE `" . self::TABLE_ORDERS . "` MODIFY COLUMN `status` ENUM('Menunggu Konfirmasi', 'Belum Bayar', 'Selesai') NOT NULL DEFAULT 'Belum Bayar'"
                 );
             }
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             error_log('[Dapur Bahagia] ensureStatusEnumSupportsDone: ' . $e->getMessage());
         }
     }
@@ -139,12 +139,12 @@ class Order extends Database
      * Ambil daftar pesanan beserta detail itemnya tanpa N+1 / full-table over-fetch.
      */
     public function getAllWithItems(
-        string $status = 'all',
-        string $search = '',
-        ?int $userIdFilter = null,
-        bool $excludeUnpaid = false,
-        int $limit = 0
-    ): array {
+        $status = 'all',
+        $search = '',
+        $userIdFilter = null,
+        $excludeUnpaid = false,
+        $limit = 0
+    ) {
         $conditions = [];
         $params     = [];
 
@@ -222,13 +222,15 @@ class Order extends Database
     /**
      * Ambil satu pesanan beserta item-nya.
      */
-    public function getByIdWithItems(int $id): ?array
+    public function getByIdWithItems($id)
     {
         $order = $this->findById(self::TABLE_ORDERS, $id);
         if (!$order) {
             return null;
         }
-        $rawItems = $this->select(self::TABLE_ORDER_ITEMS, ['order_id' => $id], 'id ASC');
+        $stmtItems = $this->conn->prepare('SELECT * FROM `' . self::TABLE_ORDER_ITEMS . '` WHERE `order_id` = ? ORDER BY `id` ASC');
+        $stmtItems->execute([(int) $id]);
+        $rawItems  = $stmtItems->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $items    = [];
         foreach ($rawItems as $it) {
             $items[] = $this->formatOrderItem($it);
@@ -269,7 +271,7 @@ class Order extends Database
     /**
      * Eksekusi insert pesanan dan item pesanan secara atomik (Online & Walk-in).
      */
-    private function insertOrderTransaction(array $orderData, array $items): ?array
+    private function insertOrderTransaction($orderData, $items)
     {
         if (empty($items)) {
             return null;
@@ -301,7 +303,7 @@ class Order extends Database
 
             $this->conn->commit();
             return $this->getByIdWithItems((int) $orderId);
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             if ($this->conn->inTransaction()) {
                 $this->conn->rollBack();
             }
@@ -313,7 +315,7 @@ class Order extends Database
     /**
      * Buat pesanan online dari checkout pelanggan & catat created_by/updated_by.
      */
-    public function createOnlineOrder(int $userId, array $payload, array $cartItems): ?array
+    public function createOnlineOrder($userId, $payload, $cartItems)
     {
         if (empty($cartItems)) {
             return null;
@@ -360,7 +362,7 @@ class Order extends Database
     /**
      * Buat pesanan Walk-in langsung dari panel Owner.
      */
-    public function createWalkinOrder(int $ownerId, array $payload): ?array
+    public function createWalkinOrder($ownerId, $payload)
     {
         $pelanggan  = trim((string) ($payload['pelanggan'] ?? ''));
         $noHp       = trim((string) ($payload['no_hp'] ?? ''));
@@ -426,7 +428,7 @@ class Order extends Database
                 'pembayaran' => $this->normalizePaymentStatus((string) ($existing['pembayaran'] ?? '')),
                 'updated_by' => $userId,
             ], $orderId);
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             error_log('[Dapur Bahagia] updateStatus failed: ' . $e->getMessage());
             return false;
         }
@@ -473,7 +475,7 @@ class Order extends Database
                 'catatan'    => $catatan !== '' ? $catatan : '-',
                 'updated_by' => $ownerId,
             ], $orderId);
-        } catch (Throwable $e) {
+        } catch (PDOException $e) {
             error_log('[Dapur Bahagia] updateOrderByOwner failed: ' . $e->getMessage());
             return false;
         }
@@ -495,7 +497,7 @@ class Order extends Database
     /**
      * Hapus pesanan oleh Owner beserta item terkait (ON DELETE CASCADE).
      */
-    public function deleteOrder(int $orderId): ?array
+    public function deleteOrder($orderId)
     {
         $existing = $this->findById(self::TABLE_ORDERS, $orderId);
         if (!$existing) {

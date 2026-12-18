@@ -12,12 +12,12 @@ require_once __DIR__ . '/akses.php';
  * Mengembalikan path relatif ('uploads/...') atau null jika opsional dan tidak ada file.
  */
 function api_handle_uploaded_image(
-    string $fieldName,
-    string $prefix,
-    int $maxBytes = 2097152,
-    bool $required = false,
-    string $missingMessage = 'Silakan pilih file gambar terlebih dahulu.'
-): ?string {
+    $fieldName,
+    $prefix,
+    $maxBytes = 2097152,
+    $required = false,
+    $missingMessage = 'Silakan pilih file gambar terlebih dahulu.'
+) {
     if (!isset($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] === UPLOAD_ERR_NO_FILE) {
         if ($required) {
             json_response(400, $missingMessage, null);
@@ -98,7 +98,7 @@ function api_handle_uploaded_image(
 /**
  * Hapus file lokal di folder uploads/ secara aman (tidak pernah menyentuh images/ atau .htaccess).
  */
-function api_delete_local_upload(?string $relativePath): void
+function api_delete_local_upload($relativePath)
 {
     $path = trim((string) ($relativePath ?? ''));
     if ($path === '' || strpos($path, 'uploads/') !== 0) {

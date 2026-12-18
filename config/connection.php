@@ -37,7 +37,7 @@ try {
 }
 
 // Jembatan agar file lain yang masih memanggil get_pdo() tetap berjalan
-function get_pdo(): PDO
+function get_pdo()
 {
     global $conn;
     return $conn;
@@ -47,19 +47,19 @@ function get_pdo(): PDO
  * Helper sanitasi output HTML (XSS prevention). [best practice]
  * Note: XSS adalah singkatan dari Cross-Site Scripting, yaitu serangan yang memanfaatkan celah keamanan pada aplikasi web untuk menyisipkan kode berbahaya (biasanya JavaScript) ke dalam halaman web yang ditampilkan kepada pengguna. Fungsi ini membantu mencegah serangan XSS dengan mengubah karakter-karakter khusus (<, >, &, ", ') menjadi teks HTML yang aman.
 */
-function e(mixed $value): string
+function e($value)
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); //ubah ke string agar tidak error jika null dan mencegah XSS
 }
 
 // Format angka ke mata uang Rupiah.
-function format_rupiah(int|float|string $angka): string
+function format_rupiah($angka)
 {
     return 'Rp ' . number_format((float) $angka, 0, ',', '.');
 }
 
 // Respons JSON terstandar untuk seluruh endpoint di folder api/.
-function json_response(int $status, string $message, mixed $data = []): void
+function json_response($status, $message, $data = [])
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8'); // agar browser / client tahu bahwa ini adalah respons JSON
