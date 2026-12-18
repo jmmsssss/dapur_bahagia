@@ -154,7 +154,7 @@ if ($method === 'POST') {
             $resolvedHarga      = (int) $matched['harga'];
         }
 
-        $proofPath = api_handle_uploaded_image('bukti_transfer', 'bukti', 2097152, false);
+        $proofPath = api_handle_uploaded_image('bukti_transfer', 'bukti');
 
         $created = $orderObj->createWalkinOrder($userId, [
             'pelanggan'      => $pelanggan,

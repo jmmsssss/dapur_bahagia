@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-function is_logged_in()
+function is_logged_in() //pastikan ada user_id dan role di session
 {
     return !empty($_SESSION['user_id']) && !empty($_SESSION['role']);
 }
@@ -19,12 +19,12 @@ function is_owner()
     return is_logged_in() && ($_SESSION['role'] ?? '') === 'owner';
 }
 
-function current_user_id()
+function current_user_id() //periksa dan tampilkan user_id pada session 
 {
     return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
 }
 
-function current_user()
+function current_user() //data profil user aktif
 {
     if (!is_logged_in()) {
         return null;
@@ -38,41 +38,10 @@ function current_user()
     ];
 }
 
-function sanitize_local_redirect($rawRedirect, $fallback = 'landing.php')
-{
-    $allowedPages = [
-        'landing.php',
-        'menu.php',
-        'menu_detail.php',
-        'keranjang.php',
-        'checkout.php',
-        'payment.php',
-        'pesanan.php',
-        'owner_menu.php',
-        'owner_orders.php',
-    ];
-
-    $trimmed = trim($rawRedirect);
-    if ($trimmed === '' || strpos($trimmed, '://') !== false || strpos($trimmed, '..') !== false) {
-        return $fallback;
-    }
-
-    $parts = explode('?', $trimmed, 2);
-    $page  = basename($parts[0]);
-    if ($page === '' || !in_array($page, $allowedPages, true)) {
-        return $fallback;
-    }
-
-    $query = (isset($parts[1]) && $parts[1] !== '') ? ('?' . $parts[1]) : '';
-    return $page . $query;
-}
-
 function cek_login()
 {
     if (!is_logged_in()) {
-        $target   = sanitize_local_redirect((string) ($_SERVER['REQUEST_URI'] ?? ''), '');
-        $redirect = 'login.php' . ($target !== '' ? '?redirect=' . urlencode($target) : '');
-        header('Location: ' . $redirect);
+        header('Location: login.php'); //alihkan ke halaman login
         exit;
     }
 }
@@ -86,6 +55,7 @@ function cek_owner()
     }
 }
 
+//versi API yang mengembalikan JSON jika gagal
 function api_require_login()
 {
     if (!is_logged_in()) {
@@ -94,7 +64,6 @@ function api_require_login()
         ]);
     }
 }
-
 function api_require_owner()
 {
     api_require_login();

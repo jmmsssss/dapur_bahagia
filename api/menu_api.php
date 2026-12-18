@@ -58,7 +58,7 @@ if ($method === 'POST') {
             ]];
         }
 
-        $uploadedPath = api_handle_uploaded_image('foto_file', 'menu', 2097152, false);
+        $uploadedPath = api_handle_uploaded_image('foto_file', 'menu');
         $finalPhoto   = $uploadedPath ?: BRAND_HERO_URL;
 
         if ($deskripsi === '') {
@@ -111,7 +111,7 @@ if ($method === 'POST') {
             json_response(404, 'Menu tidak ditemukan.', null);
         }
 
-        $uploadedPath = api_handle_uploaded_image('foto_file', 'menu', 2097152, false);
+        $uploadedPath = api_handle_uploaded_image('foto_file', 'menu');
         $finalPhoto   = $uploadedPath ?: $existing['foto'];
         $photoChanged = ($uploadedPath !== null);
 

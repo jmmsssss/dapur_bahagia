@@ -9,7 +9,6 @@ if (is_logged_in()) {
 $selectedRole  = ($_SESSION['login_role'] ?? ($_GET['role'] ?? 'customer')) === 'owner' ? 'owner' : 'customer';
 $alertMessage  = (string) ($_SESSION['login_error'] ?? '');
 $prefillEmail  = (string) ($_SESSION['login_email'] ?? '');
-$redirectParam = sanitize_local_redirect((string) ($_GET['redirect'] ?? ''), '');
 
 unset($_SESSION['login_error'], $_SESSION['login_role'], $_SESSION['login_email']);
 
@@ -78,8 +77,6 @@ $pageTitle = 'Login — Dapur Bahagia';
 
       <form id="login-form" action="login_action.php" method="POST" class="flex flex-col gap-5" novalidate>
         <input type="hidden" name="role" id="login-role-input" value="<?= e($selectedRole) ?>" />
-        <input type="hidden" name="redirect" value="<?= e($redirectParam) ?>" />
-
         <label class="flex flex-col gap-2">
           <span id="login-id-label" class="font-normal text-[12px] leading-[16px] 2xl:text-[15px] text-[#D5E0D8] pl-1">
             <?= $selectedRole === 'customer' ? 'Email atau Username' : 'Email atau Username Owner' ?>

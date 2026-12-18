@@ -11,7 +11,6 @@ $role           = (string) ($_POST['role'] ?? User::ROLE_CUSTOMER);
 $normalizedRole = ($role === User::ROLE_OWNER) ? User::ROLE_OWNER : User::ROLE_CUSTOMER;
 $identifier     = trim((string) ($_POST['identifier'] ?? ''));
 $password       = (string) ($_POST['password'] ?? '');
-$redirect       = trim((string) ($_POST['redirect'] ?? ''));
 
 $userModel = new User();
 $result    = $userModel->verifyCredentials($identifier, $password, $normalizedRole);
@@ -43,5 +42,5 @@ if ($user['role'] === User::ROLE_OWNER) {
     exit;
 }
 
-header('Location: ' . sanitize_local_redirect($redirect, 'landing.php'));
+header('Location: landing.php');
 exit;
