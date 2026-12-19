@@ -24,12 +24,19 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
           'amber-accent': '#F5B041',
           'sandstone-base': '#FCF9F2',
           'nori-surface': '#1B3123',
+          'nori-dark': '#14261B',
+          'nori-hover': '#243F2E',
+          'nori-border': '#2C4A37',
+          'nori-muted': '#D5E0D8',
+          'nori-backdrop': '#0D1A12',
+          'owner-surface': '#241210',
+          'owner-hover': '#2F1A17',
         },
       },
     },
   };
 
-  window.iconSvg = function (name, cls, id) {
+  window.iconSvg = function(name, cls, id) {
     var safeName = String(name || '').trim();
     if (!safeName) return '';
     var classes = 'material-symbols-outlined inline-flex items-center justify-center leading-none select-none align-middle ' + (cls || '');
@@ -37,7 +44,7 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     return '<span class="' + classes.trim() + '"' + idAttr + ' aria-hidden="true">' + safeName + '</span>';
   };
 
-  window.setIconSvg = function ($el, newName) {
+  window.setIconSvg = function($el, newName) {
     if (!$el || !$el.length) return;
     var safeName = String(newName || '').trim();
     if (!safeName) return;
@@ -50,11 +57,12 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     line-height: 1;
     vertical-align: middle;
   }
-  html, body {
+
+  html,
+  body {
     font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
+
   .nori-bg {
     background-color: #1B3123;
     background-image:
@@ -63,6 +71,7 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     background-size: cover;
     background-position: center;
   }
+
   .sandstone-bg,
   .sandstone-auth-bg {
     background-color: #EFE2CE;
@@ -72,6 +81,7 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     background-size: cover;
     background-position: center;
   }
+
   .nori-canvas {
     position: relative;
     background-color: #1D0706;
@@ -80,16 +90,19 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     background-size: 512px 512px;
     overflow-x: hidden;
   }
+
   .glass-surface {
     position: relative;
     background-color: #241210;
     border: 1px solid rgba(255, 255, 255, 0.14);
   }
+
   .glass-surface-dialog {
     position: relative;
     background-color: #241210;
     border: 1px solid rgba(255, 255, 255, 0.18);
   }
+
   .hero-notch-shape {
     clip-path: url(#hero-notch);
   }
