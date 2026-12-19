@@ -76,18 +76,6 @@ class User extends Database
             ];
         }
 
-        $legacyDemoHashes = [
-            '$2b$12$FfYZr0FLKnpaXeRrGVpNjuF2BzY9Ep.1n2kfql1gGkbRPS/1m.dVm',
-            '$2b$12$wiz/CMu.yr1kpXgz13hYuekBueVT4HVgFGftczsCjB.z31d5paE3.',
-        ];
-        if (in_array((string) $user['password_hash'], $legacyDemoHashes, true)) {
-            //in_array($nilai_dicari, $array_target, $strict) output: true/false
-            //strict = true (===, hrs sama persis) dan false (==, konversi tipe data dlu sblm bandingin)
-            $newDemoHash = password_hash('123123123', PASSWORD_BCRYPT);
-            $this->update(self::TABLE_USERS, ['password_hash' => $newDemoHash], (int) $user['id']);
-            $user['password_hash'] = $newDemoHash;
-        }
-
         if (!password_verify($password, (string) $user['password_hash'])) {
             // password_verify($password_input, $hash_database) output: true/false
             return [

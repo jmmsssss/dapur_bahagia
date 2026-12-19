@@ -3,7 +3,7 @@ require_once __DIR__ . '/config/akses.php';
 require_once __DIR__ . '/class/User.php';
 
 if (is_logged_in()) {
-    header('Location: ' . (is_owner() ? 'owner_orders.php' : 'landing.php'));
+    header('Location: ' . (is_owner() ? 'owner_orders.php' : 'index.php'));
     exit;
 }
 
@@ -40,7 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $_SESSION['email']    = (string) $newUser['email'];
         $_SESSION['role']     = (string) $newUser['role'];
 
-        header('Location: landing.php?registered=1');
+        header('Location: index.php?registered=1');
         exit;
     }
 
@@ -56,7 +56,7 @@ $pageTitle = 'Register — Dapur Bahagia';
 </head>
 <body class="sandstone-auth-bg text-[#FFFFFF] font-normal min-h-screen relative overflow-x-hidden flex items-center justify-center px-4 sm:px-6 pt-20 pb-10 sm:py-12">
   <a
-    href="landing.php"
+    href="index.php"
     class="fixed top-4 left-4 sm:top-6 sm:left-6 2xl:top-9 2xl:left-12 z-20 inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#14261B] border border-[#2C4A37] text-[#D5E0D8] hover:text-[#FFFFFF] hover:border-[#4E6E52] transition-colors duration-100 font-semibold text-[12px] leading-[16px]"
   >
     <?= icon_svg('arrow_back', 'text-[16px]') ?>

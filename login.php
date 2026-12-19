@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config/akses.php';
 
 if (is_logged_in()) {
-    header('Location: ' . (is_owner() ? 'owner_orders.php' : 'landing.php'));
+    header('Location: ' . (is_owner() ? 'owner_orders.php' : 'index.php'));
     exit;
 }
 
@@ -23,7 +23,7 @@ $pageTitle = 'Login — Dapur Bahagia';
 
   <!-- Minimal Back Link -->
   <a
-    href="landing.php"
+    href="index.php"
     class="fixed top-4 left-4 sm:top-6 sm:left-6 2xl:top-9 2xl:left-12 z-20 inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#14261B] border border-[#2C4A37] text-[#D5E0D8] hover:text-[#FFFFFF] hover:border-[#4E6E52] transition-colors duration-100 font-semibold text-[12px] leading-[16px]"
   >
     <?= icon_svg('arrow_back', 'text-[16px]') ?>

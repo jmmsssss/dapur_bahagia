@@ -25,7 +25,7 @@ function nav_link_class(bool $active): string //helper local pengembali warna ta
 
 <header class="sticky top-3 sm:top-4 z-30 w-full px-3 sm:px-6 lg:px-14 pt-3 sm:pt-5 pointer-events-none">
   <div class="max-w-[1440px] 2xl:max-w-[1640px] mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 rounded-full bg-[#14261B] border border-[#2C4A37] flex items-center justify-between gap-2 sm:gap-6 pointer-events-auto">
-    <a href="landing.php" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
+    <a href="index.php" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
       <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#2C4A37] bg-[#DDD0C0] shrink-0 inline-flex items-center justify-center">
         <img
           src="<?= e(BRAND_LOGO_URL) ?>"
@@ -39,7 +39,7 @@ function nav_link_class(bool $active): string //helper local pengembali warna ta
     </a>
 
     <nav class="hidden md:flex items-center gap-7 lg:gap-10" aria-label="Navigasi Pelanggan">
-      <a href="landing.php" class="<?= nav_link_class($activeNav === 'home') ?>">Beranda</a>
+      <a href="index.php" class="<?= nav_link_class($activeNav === 'home') ?>">Beranda</a>
       <a href="menu.php" class="<?= nav_link_class($activeNav === 'catalog') ?>">Katalog Menu</a>
       <a href="pesanan.php" class="<?= nav_link_class($activeNav === 'orders') ?>">Pesanan Saya</a>
     </nav>
@@ -109,7 +109,7 @@ function nav_link_class(bool $active): string //helper local pengembali warna ta
     class="hidden md:hidden max-w-[1440px] mx-auto mt-2 p-2.5 rounded-2xl bg-[#14261B] border border-[#2C4A37] flex-col gap-1 pointer-events-auto"
     aria-label="Navigasi Mobile"
   >
-    <a href="landing.php" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors <?= $activeNav === 'home' ? 'bg-[#D95221] text-[#FFFFFF]' : 'text-[#D5E0D8] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]' ?>">Beranda</a>
+    <a href="index.php" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors <?= $activeNav === 'home' ? 'bg-[#D95221] text-[#FFFFFF]' : 'text-[#D5E0D8] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]' ?>">Beranda</a>
     <a href="menu.php" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors <?= $activeNav === 'catalog' ? 'bg-[#D95221] text-[#FFFFFF]' : 'text-[#D5E0D8] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]' ?>">Katalog Menu</a>
     <a href="keranjang.php" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors <?= $isCartPage ? 'bg-[#D95221] text-[#FFFFFF]' : 'text-[#D5E0D8] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]' ?>">Keranjang (<span class="js-cart-count"><?= (int) $headerCartCount ?></span>)</a>
     <a href="pesanan.php" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors <?= $activeNav === 'orders' ? 'bg-[#D95221] text-[#FFFFFF]' : 'text-[#D5E0D8] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]' ?>">Pesanan Saya</a>

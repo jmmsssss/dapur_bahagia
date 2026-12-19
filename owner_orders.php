@@ -56,7 +56,7 @@ $pageTitle = 'Kelola Pesanan — Owner Dapur Bahagia';
     $ownerActiveTab  = 'orders';
     $ownerBreadcrumb = 'Pesanan';
     $ownerPageTitle  = 'Kelola Pesanan';
-    require __DIR__ . '/includes/owner_sidebar.php';
+    require __DIR__ . '/includes/owner_header.php';
   ?>
 
   <!-- Orders Table (Flat & Clean, Click Row to Detail & Edit Modal) -->

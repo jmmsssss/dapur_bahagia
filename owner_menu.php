@@ -27,7 +27,7 @@ $pageTitle = 'Kelola Menu — Owner Dapur Bahagia';
     $ownerActiveTab  = 'menu';
     $ownerBreadcrumb = 'Menu';
     $ownerPageTitle  = 'Kelola Menu';
-    require __DIR__ . '/includes/owner_sidebar.php';
+    require __DIR__ . '/includes/owner_header.php';
   ?>
 
   <!-- Minimalist Menu Table -->

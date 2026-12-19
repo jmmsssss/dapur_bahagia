@@ -170,8 +170,8 @@ CREATE TABLE `cart_items` (
 -- ============================================================================
 
 INSERT INTO `users` (`id`, `nama`, `username`, `email`, `password_hash`, `role`, `no_hp`, `alamat`) VALUES
-(1, 'Owner Dapur Bahagia', 'owner', 'owner@dapur-bahagia.id', '$2b$10$Wez/wDo2uN0B2u7xjtnEaOzsztb.k.DUGxvKlroHOKgpz9ISEl9sW', 'owner', '081288904412', 'Jl. Pahlawan No. 48, Sidokumpul, Sidoarjo'),
-(2, 'Nadia Kusuma', 'nadiakusuma', 'nadia@dapur-bahagia.id', '$2b$10$9oj5TwIQb7Z42HntEos09eYzdbXoxxh6wgOWMKFceIihdLJ9Dwt0a', 'customer', '081288904412', 'Jl. Pahlawan No. 18, Kel. Sidokumpul, Kec. Sidoarjo, Kab. Sidoarjo 61212');
+(1, 'Owner Dapur Bahagia', 'owner', 'owner@dapur-bahagia.id', '$2y$12$YVT1gLEoq4wF8DmDtqmW1eUbro9EsK3L3ib0GD2NX3efrjmjPja32', 'owner', '081288904412', 'Jl. Pahlawan No. 48, Sidokumpul, Sidoarjo'),
+(2, 'Nadia Kusuma', 'nadiakusuma', 'nadia@dapur-bahagia.id', '$2y$12$YVT1gLEoq4wF8DmDtqmW1eUbro9EsK3L3ib0GD2NX3efrjmjPja32', 'customer', '081288904412', 'Jl. Pahlawan No. 18, Kel. Sidokumpul, Kec. Sidoarjo, Kab. Sidoarjo 61212');
 
 INSERT INTO `menus` (`id`, `slug`, `nama`, `subtitle`, `deskripsi`, `harga`, `badge`, `badge_variant`, `foto`, `owner_foto`, `object_position`, `created_by`, `updated_by`) VALUES
 (1, 'dimsum-mentai', 'Dimsum Mentai', 'Dimsum Kukus • Saus mentai & nori panggang', 'Olahan ayam paha fillet dan udang segar cincang, disiram saus mentai creamy gurih yang di-torch langsung sebelum dikirim dan ditaburi nori panggang.', 28000, 'Best Seller', 'terracotta', 'images/dimsum-mentai.jpg', 'images/dimsum-mentai.jpg', 'object-center', 1, 1),

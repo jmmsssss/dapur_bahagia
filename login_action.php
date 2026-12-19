@@ -43,5 +43,5 @@ if ($user['role'] === User::ROLE_OWNER) {
     exit;
 }
 
-header('Location: landing.php');
+header('Location: index.php');
 exit;

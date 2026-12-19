@@ -243,7 +243,7 @@ $pageTitle = 'Checkout — Dapur Bahagia';
       </div>
 
       <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
-        <a href="landing.php" class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-[#284734] border border-[#365C45] text-[#FFFFFF] hover:bg-[#365C45] transition-colors">
+        <a href="index.php" class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-[#284734] border border-[#365C45] text-[#FFFFFF] hover:bg-[#365C45] transition-colors">
           <span class="font-semibold text-[12px] leading-[16px]">Kembali ke Beranda</span>
         </a>
         <a href="pesanan.php" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#D95221] text-[#FFFFFF] hover:bg-[#C0461A] transition-colors">

@@ -40,7 +40,7 @@ $ownerTabs = [
 
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <a
-          href="landing.php"
+          href="index.php"
           aria-label="Lihat Toko"
           class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#241210] hover:bg-[#2F1A17] border border-[#FFFFFF]/15 text-[#E4E4E7] font-semibold text-[12px] leading-[16px] transition-colors whitespace-nowrap shrink-0"
         >

@@ -47,7 +47,7 @@ function cek_owner()
 {
     cek_login();
     if (!is_owner()) {
-        header('Location: landing.php?error=forbidden');
+        header('Location: index.php?error=forbidden');
         exit;
     }
 }
