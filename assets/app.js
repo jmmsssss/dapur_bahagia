@@ -1,8 +1,6 @@
-/**
- * Utilitas JavaScript bersama — Dapur Bahagia
- */
+// Utilitas JavaScript bersama — Dapur Bahagia
 
-window.escapeHtml = function (str) {
+window.escapeHtml = function (str) { // anti-XSS
   return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -11,11 +9,11 @@ window.escapeHtml = function (str) {
     .replace(/'/g, '&#039;');
 };
 
-window.formatRupiah = function (num) {
+window.formatRupiah = function (num) { //cegah output NaN dan meng-format ribuan indo
   return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 };
 
-window.showToast = function (message, type = 'success') {
+window.showToast = function (message, type = 'success') { //notifikasi setelah aksi AJAX/validasi gagal
   const $container = $('#toast-container');
   if (!$container.length) return;
 
@@ -43,15 +41,15 @@ window.showToast = function (message, type = 'success') {
   setTimeout(() => $toast.remove(), 3200);
 };
 
+// notifikasi pop-up sebelum aksi saat butuh konfirmasi user
 window.openModalById = function (id) {
   $('#' + id).removeClass('hidden').addClass('flex');
 };
-
 window.closeModalById = function (id) {
   $('#' + id).removeClass('flex').addClass('hidden');
 };
 
-window.updateCartBadge = function (count) {
+window.updateCartBadge = function (count) { //
   $('.js-cart-count').text(Math.max(0, Number(count || 0)));
 };
 
