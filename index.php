@@ -132,9 +132,9 @@ $pageTitle = 'Dapur Bahagia — Dimsum Mentai Hangat dari Kukusan';
 
             <div class="relative z-10 max-w-3xl flex flex-col items-center text-center gap-6">
                 <p class="text-3xl lg:text-5xl">✨ 💛 ✨</p>
-                
+
                 <h2 class="font-semibold text-3xl lg:text-6xl lg:leading-tight text-white">
-                    Loyang hangat<br />siap menemani<br />acara spesial Anda.
+                    Loyang hangat<br/>siap menemani<br/>acara spesial Anda.
                 </h2>
 
                 <a

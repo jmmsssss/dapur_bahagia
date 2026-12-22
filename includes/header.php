@@ -18,7 +18,7 @@ function nav_link_class(bool $active): string
         . ($active ? 'text-white' : 'text-nori-muted hover:text-white');
 }
 ?>
-<div id="toast-container" class="fixed top-4 inset-x-4 sm:inset-x-auto sm:right-6 z-[60] flex flex-col gap-2.5 sm:w-96 pointer-events-none" aria-live="polite"></div>
+<div id="toast-container" class="fixed top-4 inset-x-4 sm:inset-x-auto sm:top-6 sm:right-6 z-[60] flex flex-col gap-2.5 sm:w-full sm:max-w-sm pointer-events-none" aria-live="polite"></div>
 
 <header class="sticky top-3 z-30 px-4 lg:px-14 pt-3 pointer-events-none">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 rounded-full bg-nori-dark border border-nori-border flex items-center justify-between gap-2 pointer-events-auto">
