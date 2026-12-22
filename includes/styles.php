@@ -102,8 +102,4 @@ $pageDescription = $pageDescription ?? 'Sistem pemesanan dimsum mentai artisanal
     background-color: #241210;
     border: 1px solid rgba(255, 255, 255, 0.18);
   }
-
-  .hero-notch-shape {
-    clip-path: url(#hero-notch);
-  }
 </style>
