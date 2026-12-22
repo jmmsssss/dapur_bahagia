@@ -131,16 +131,8 @@ $pageTitle = 'Dapur Bahagia — Dimsum Mentai Hangat dari Kukusan';
             <div class="absolute inset-0 bg-[#0F1D14]/80"></div>
 
             <div class="relative z-10 max-w-3xl flex flex-col items-center text-center gap-6">
-                <div class="flex items-center gap-4" aria-hidden="true">
-                    <svg class="w-7 h-7 text-amber-accent" viewBox="0 0 28 28" fill="currentColor">
-                        <path d="M14 0L17.2 10.8L28 14L17.2 17.2L14 28L10.8 17.2L0 14L10.8 10.8L14 0Z" />
-                    </svg>
-                    <span class="w-6 h-6 rounded-full border-4 border-[#F8F3E8]/45"></span>
-                    <svg class="w-7 h-7 text-amber-accent" viewBox="0 0 28 28" fill="currentColor">
-                        <path d="M14 0L17.2 10.8L28 14L17.2 17.2L14 28L10.8 17.2L0 14L10.8 10.8L14 0Z" />
-                    </svg>
-                </div>
-
+                <p class="text-3xl lg:text-5xl">✨ 💛 ✨</p>
+                
                 <h2 class="font-semibold text-3xl lg:text-6xl lg:leading-tight text-white">
                     Loyang hangat<br />siap menemani<br />acara spesial Anda.
                 </h2>
