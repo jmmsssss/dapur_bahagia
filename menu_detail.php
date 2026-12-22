@@ -52,7 +52,7 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
             id="detail-main-img"
             src="<?= e($menu['foto']) ?>"
             alt="<?= e($menu['nama']) ?>"
-            class="absolute inset-0 w-full h-full object-cover <?= e($menu['object_position'] ?: 'object-center') ?> safe-img"
+            class="absolute inset-0 w-full h-full object-cover <?= e($menu['object_position'] ?: 'object-center') ?> "
           />
         </div>
       </div>

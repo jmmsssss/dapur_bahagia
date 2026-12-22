@@ -79,7 +79,7 @@ $pageTitle = 'Keranjang Belanja — Dapur Bahagia';
                   <img
                     src="<?= e($item['foto']) ?>"
                     alt="<?= e($item['menu_nama']) ?>"
-                    class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-[#2C4A37] shrink-0 safe-img"
+                    class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-[#2C4A37] shrink-0 "
                   />
                   <div class="min-w-0 flex-1">
                     <h2 class="font-semibold text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] text-[#FFFFFF]"><?= e($item['menu_nama']) ?></h2>
@@ -232,7 +232,7 @@ $pageTitle = 'Keranjang Belanja — Dapur Bahagia';
           listHtml +=
             '<article class="bg-[#1B3123] border border-[#2C4A37] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[#FFFFFF]">' +
               '<div class="flex items-center gap-3.5 sm:gap-4 min-w-0">' +
-                '<img src="' + escapeHtml(item.foto) + '" alt="' + escapeHtml(item.menu_nama) + '" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-[#2C4A37] shrink-0 safe-img" />' +
+                '<img src="' + escapeHtml(item.foto) + '" alt="' + escapeHtml(item.menu_nama) + '" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-[#2C4A37] shrink-0 " />' +
                 '<div class="min-w-0 flex-1">' +
                   '<h2 class="font-semibold text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] text-[#FFFFFF]">' + escapeHtml(item.menu_nama) + '</h2>' +
                   '<p class="font-normal text-[12px] leading-[16px] text-[#D5E0D8]">Varian: ' + escapeHtml(item.varian_nama) + desc + '</p>' +

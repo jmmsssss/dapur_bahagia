@@ -27,7 +27,7 @@ function nav_link_class(bool $active): string
                 <img
                     src="<?= e(BRAND_LOGO_URL) ?>"
                     alt="Logo Dapur Bahagia"
-                    class="w-full h-full object-cover safe-img" />
+                    class="w-full h-full object-cover " />
             </span>
             <span class="font-semibold text-base lg:text-xl text-white whitespace-nowrap">
                 Dapur Bahagia

@@ -1,7 +1,5 @@
 /**
  * Utilitas JavaScript bersama — Dapur Bahagia
- * Menyediakan sanitasi HTML, format Rupiah, toast notifikasi, modal, badge keranjang,
- * validasi nomor/gambar, dan fallback gambar.
  */
 
 window.escapeHtml = function (str) {
@@ -17,39 +15,40 @@ window.formatRupiah = function (num) {
   return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 };
 
-window.showToast = function (message, type) {
-  var toastType = type || 'success';
-  var $container = $('#toast-container');
+window.showToast = function (message, type = 'success') {
+  const $container = $('#toast-container');
   if (!$container.length) return;
 
-  var isOwnerTheme = window.DB_THEME === 'owner';
-  var surfaceCls = isOwnerTheme
-    ? 'bg-[#241210] border-[#FFFFFF]/20'
-    : 'bg-[#1B3123] border-[#365C45]';
-  var closeCls = isOwnerTheme
-    ? 'text-[#A1A1AA] hover:text-[#FFFFFF]'
-    : 'text-[#C8D8CE] hover:text-[#FFFFFF]';
+  const isOwner = window.DB_THEME === 'owner';
+  const surfaceCls = isOwner
+    ? 'bg-owner-surface border-white/20'
+    : 'bg-nori-surface border-nori-border';
+  const closeCls = isOwner
+    ? 'text-zinc-400 hover:text-white'
+    : 'text-nori-muted hover:text-white';
 
-  var icon = toastType === 'success' ? 'check_circle' : (toastType === 'error' ? 'error' : 'info');
-  var color = toastType === 'success' ? 'text-[#4ADE80]' : (toastType === 'error' ? 'text-[#F87171]' : 'text-[#F5B041]');
+  const styles = {
+    success: { icon: 'check_circle', color: 'text-green-400' },
+    error: { icon: 'error', color: 'text-red-400' },
+    info: { icon: 'info', color: 'text-amber-accent' },
+  };
+  const { icon, color } = styles[type] || styles.info;
 
-  var $toast = $(
-    '<div role="status" class="pointer-events-auto rounded-xl border px-4 py-3.5 flex items-center gap-3 text-[#FFFFFF] ' + surfaceCls + '">' +
-      iconSvg(icon, 'text-[20px] ' + color) +
-      '<p class="font-semibold text-[13px] leading-[18px] text-[#FFFFFF] flex-1"></p>' +
-      '<button type="button" aria-label="Tutup notifikasi" class="' + closeCls + ' inline-flex items-center justify-center shrink-0 cursor-pointer">' +
-        iconSvg('close', 'text-[16px]') +
-      '</button>' +
-    '</div>'
+  const $toast = $(
+    `<div role="status" class="pointer-events-auto rounded-xl border px-4 py-3 flex items-center gap-3 text-white ${surfaceCls}">
+      ${iconSvg(icon, 'text-xl ' + color)}
+      <p class="font-semibold text-sm flex-1"></p>
+      <button type="button" aria-label="Tutup notifikasi" class="${closeCls} flex shrink-0">
+        ${iconSvg('close', 'text-base')}
+      </button>
+    </div>`
   );
+
   $toast.find('p').text(message);
-  $toast.find('button').on('click', function () {
-    $toast.remove();
-  });
+  $toast.find('button').on('click', () => $toast.remove());
   $container.append($toast);
-  setTimeout(function () {
-    $toast.fadeOut(200, function () { $(this).remove(); });
-  }, 3200);
+
+  setTimeout(() => $toast.fadeOut(200, () => $toast.remove()), 3200);
 };
 
 window.openModalById = function (id) {
@@ -61,107 +60,57 @@ window.closeModalById = function (id) {
 };
 
 window.updateCartBadge = function (count) {
-  var safeCount = Math.max(0, Number(count || 0));
-  $('.js-cart-count').text(safeCount);
-  $('#header-cart-badge').text(safeCount);
+  $('.js-cart-count').text(Math.max(0, Number(count || 0)));
 };
 
 window.isValidPhone = function (phone) {
-  var trimmed = String(phone || '').trim();
-  if (trimmed === '') return false;
-  var digits = '';
-  for (var i = 0; i < trimmed.length; i++) {
-    var ch = trimmed.charAt(i);
-    if (ch >= '0' && ch <= '9') {
-      digits += ch;
-    } else if (ch !== ' ' && ch !== '-' && ch !== '+') {
-      return false;
-    }
-  }
+  const trimmed = String(phone ?? '').trim();
+  if (!/^[\d\s+-]+$/.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, '');
   return digits.length >= 10 && digits.length <= 15;
 };
 
 window.getOrderStatusClass = function (status) {
-  if (status === 'Belum Bayar' || status === 'Belum Dibayar') return 'text-[#F87171]';
-  if (status === 'Selesai' || status === 'Lunas & Selesai') return 'text-[#4ADE80]';
-  return 'text-[#F5B041]';
+  if (['Belum Bayar', 'Belum Dibayar'].includes(status)) return 'text-red-400';
+  if (['Selesai', 'Lunas & Selesai'].includes(status)) return 'text-green-400';
+  return 'text-amber-accent';
 };
 
-window.validateImageFile = function (file, label, maxBytes) {
+window.validateImageFile = function (file, label = 'file gambar', maxBytes = 2 * 1024 * 1024) {
   if (!file) return false;
-  var name = String(file.name || '').toLowerCase();
-  var limit = maxBytes || (2 * 1024 * 1024);
-  var itemLabel = label || 'file gambar';
-  var dotIdx = name.lastIndexOf('.');
-  var ext = dotIdx !== -1 ? name.substring(dotIdx + 1) : '';
-  if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png' && ext !== 'webp') {
-    showToast('Format ' + itemLabel + ' harus JPG, JPEG, PNG, atau WEBP.', 'error');
+  if (!/\.(jpe?g|png|webp)$/i.test(String(file.name || ''))) {
+    showToast(`Format ${label} harus JPG, JPEG, PNG, atau WEBP.`, 'error');
     return false;
   }
-  if (file.size <= 0 || file.size > limit) {
-    var maxMb = Math.round(limit / (1024 * 1024));
-    showToast('Ukuran ' + itemLabel + ' maksimal ' + maxMb + 'MB.', 'error');
+  if (file.size <= 0 || file.size > maxBytes) {
+    showToast(`Ukuran ${label} maksimal ${Math.round(maxBytes / (1024 * 1024))}MB.`, 'error');
     return false;
   }
   return true;
 };
 
-window.handleApiError = function (xhr, loginRedirectUrl, fallbackMessage) {
-  if (xhr && xhr.status === 401) {
-    window.location.href = loginRedirectUrl || 'login.php';
+window.handleApiError = function (xhr, loginRedirectUrl = 'login.php', fallbackMessage = 'Terjadi kesalahan pada server.') {
+  if (xhr?.status === 401) {
+    window.location.href = loginRedirectUrl;
     return true;
   }
-  var msg = (xhr && xhr.responseJSON && xhr.responseJSON.message) || fallbackMessage || 'Terjadi kesalahan pada server.';
-  showToast(msg, 'error');
+  showToast(xhr?.responseJSON?.message || fallbackMessage, 'error');
   return false;
 };
 
 $(function () {
-  // Fallback untuk gambar yang gagal dimuat
-  $(document).on('error', 'img.safe-img', function () {
-    var $img = $(this);
-    if ($img.data('fallbackApplied')) return;
-    $img.data('fallbackApplied', true);
-
-    var safeCls = escapeHtml($img.attr('class') || '');
-    if (window.DB_THEME === 'owner') {
-      $img.replaceWith(
-        '<div class="' + safeCls + ' bg-[#160807] flex items-center justify-center text-[#94949E] border border-[#FFFFFF]/10">' +
-          iconSvg('restaurant', 'text-[18px]') +
-        '</div>'
-      );
-    } else {
-      $img.replaceWith(
-        '<div class="' + safeCls + ' bg-gradient-to-br from-[#284734] via-[#1B3123] to-[#14251A] flex flex-col items-center justify-center p-4 text-center border border-[#365C45]/50">' +
-          iconSvg('restaurant', 'text-[#F5B041] text-[28px] mb-1') +
-          '<span class="text-[11px] font-medium text-[#D5E0D8] leading-tight">' + escapeHtml($img.attr('alt') || 'Dapur Bahagia') + '</span>' +
-        '</div>'
-      );
-    }
-  });
-
   // Toggle navigasi mobile
   $('#btn-mobile-nav-toggle').on('click', function () {
-    var $panel = $('#mobile-nav-panel');
-    var isOpen = !$panel.hasClass('hidden');
-    if (isOpen) {
-      $panel.addClass('hidden').removeClass('flex');
-      $(this).attr('aria-expanded', 'false');
-      setIconSvg($('#mobile-nav-icon'), 'menu');
-    } else {
-      $panel.removeClass('hidden').addClass('flex');
-      $(this).attr('aria-expanded', 'true');
-      setIconSvg($('#mobile-nav-icon'), 'close');
-    }
+    const $panel = $('#mobile-nav-panel');
+    const willOpen = $panel.hasClass('hidden');
+    $panel.toggleClass('hidden flex');
+    $(this).attr('aria-expanded', String(willOpen));
+    setIconSvg($('#mobile-nav-icon'), willOpen ? 'close' : 'menu');
   });
 
   // Modal logout customer & owner
-  $('#btn-open-user-logout').on('click', function () {
-    openModalById('user-logout-modal');
-  });
-  $('#btn-open-owner-logout').on('click', function () {
-    openModalById('owner-logout-modal');
-  });
+  $('#btn-open-user-logout').on('click', () => openModalById('user-logout-modal'));
+  $('#btn-open-owner-logout').on('click', () => openModalById('owner-logout-modal'));
 
   $(document).on('click', '[data-close-modal]', function () {
     closeModalById($(this).data('close-modal'));

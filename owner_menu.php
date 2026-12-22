@@ -58,7 +58,7 @@ $pageTitle = 'Kelola Menu — Owner Dapur Bahagia';
                     <img
                       src="<?= e($menu['owner_foto'] ?: $menu['foto']) ?>"
                       alt="<?= e($menu['nama']) ?>"
-                      class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 bg-[#160807] border border-[#FFFFFF]/10 safe-img"
+                      class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 bg-[#160807] border border-[#FFFFFF]/10 "
                     />
                     <div class="min-w-0">
                       <p class="font-semibold text-[14px] leading-[20px] text-[#FFFFFF] truncate"><?= e($menu['nama']) ?></p>
@@ -322,7 +322,7 @@ $pageTitle = 'Kelola Menu — Owner Dapur Bahagia';
             return '<span class="text-[#E4E4E7]">' + escapeHtml(lbl) + comma + '</span>';
           }).join('');
 
-          var imgClass = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 bg-[#160807] border border-[#FFFFFF]/10 safe-img';
+          var imgClass = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 bg-[#160807] border border-[#FFFFFF]/10 ';
 
           html +=
             '<tr data-menu-id="' + menu.id + '" class="owner-menu-row cursor-pointer hover:bg-[#FFFFFF]/[0.05] transition-colors">' +

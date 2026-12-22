@@ -68,7 +68,7 @@ $pageTitle = 'Katalog Menu — Dapur Bahagia';
                 <img
                   src="<?= e($menu['foto']) ?>"
                   alt="<?= e($menu['nama']) ?>"
-                  class="w-full h-full object-cover <?= e($menu['object_position']) ?> group-hover:scale-[1.03] transition-transform duration-200 safe-img"
+                  class="w-full h-full object-cover <?= e($menu['object_position']) ?> group-hover:scale-[1.03] transition-transform duration-200 "
                 />
               </a>
 
@@ -131,7 +131,7 @@ $pageTitle = 'Katalog Menu — Dapur Bahagia';
           html +=
             '<article class="bg-[#1B3123] border border-[#2C4A37] rounded-2xl overflow-hidden flex flex-col justify-between h-full group">' +
               '<a href="menu_detail.php?id=' + menu.id + '" class="relative h-[210px] sm:h-[250px] w-full bg-[#14251A] overflow-hidden block">' +
-                '<img src="' + escapeHtml(menu.foto) + '" alt="' + escapeHtml(menu.nama) + '" class="w-full h-full object-cover ' + escapeHtml(menu.object_position || 'object-center') + ' group-hover:scale-[1.03] transition-transform duration-200 safe-img" />' +
+                '<img src="' + escapeHtml(menu.foto) + '" alt="' + escapeHtml(menu.nama) + '" class="w-full h-full object-cover ' + escapeHtml(menu.object_position || 'object-center') + ' group-hover:scale-[1.03] transition-transform duration-200 " />' +
               '</a>' +
               '<div class="p-5 flex flex-col gap-1.5 flex-1">' +
                 '<h2 class="font-semibold text-[16px] leading-[24px] text-[#FFFFFF]">' + escapeHtml(menu.nama) + '</h2>' +
