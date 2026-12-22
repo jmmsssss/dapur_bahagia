@@ -23,7 +23,7 @@ $ownerTabs = [
             <img
               src="<?= e(BRAND_LOGO_URL) ?>"
               alt="Logo Dapur Bahagia"
-              class="w-full h-full object-cover grayscale " />
+              class="w-full h-full object-cover grayscale safe-img" />
           </span>
           <span class="font-semibold text-base lg:text-lg whitespace-nowrap">
             Dapur Bahagia

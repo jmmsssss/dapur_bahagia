@@ -1,98 +1,84 @@
 <?php
-/**
- * Parent Class Database (PDO MySQL)
- * Berisi koneksi PDO dan method CRUD dasar (select, insert, update, delete)
- * supaya class turunan (Menu, Order, User) tidak perlu menulis ulang query yang sama (DRY).
- */
+// parent class database berisi koneksi PDO dan method CRUD dasar
 
 require_once __DIR__ . '/../config/connection.php';
 
-class Database
-{
-    // Daftar nama tabel sebagai konstanta agar konsisten saat dipanggil di child class
-    public const TABLE_USERS         = 'users';
-    public const TABLE_MENUS         = 'menus';
+class Database {
+    public const TABLE_USERS = 'users';
+    public const TABLE_MENUS = 'menus';
     public const TABLE_MENU_VARIANTS = 'menu_variants';
-    public const TABLE_ORDERS        = 'orders';
-    public const TABLE_ORDER_ITEMS   = 'order_items';
-    public const TABLE_CART_ITEMS    = 'cart_items';
+    public const TABLE_ORDERS = 'orders';
+    public const TABLE_ORDER_ITEMS = 'order_items';
+    public const TABLE_CART_ITEMS = 'cart_items';
 
     protected $conn = null;
 
-    // Otomatis ambil koneksi PDO saat objek dibuat: $db = new Database();
-    public function __construct()
-    {
+    public function __construct(){ //otomatis ambil koneksi PDO saat objek dari class database dibuat
         $this->conn = get_pdo();
     }
-
-    // Lepaskan koneksi saat objek sudah selesai dipakai
-    public function __destruct()
-    {
-        $this->conn = null;
+    public function __detruct(){
+        $this->conn = null; //otomatis lepas koneksi saat objek selesai digunakan
     }
-
-    // Ambil semua data dari satu tabel
-    public function select($tabel)
-    {
-        $stmt = $this->conn->query("SELECT * FROM {$tabel}");
-        return $stmt->fetchAll(); // tarik semua baris data dari hasil query
+    
+    // SELECT
+    public function select($tabel){ // panggil semua baris dalam tabel
+        $stmt = $this->conn->query("SELECT * FROM {$tabel}"); //query(): run query statis (gada input user)
+        return $stmt->fetchAll(); // simpan sebagai dict (assosiative array)
     }
-
-    // Ambil satu baris data berdasarkan primary key id
-    public function findById($tabel, $id)
-    {
+    public function findById($tabel, $id){ // panggil 1 baris berdasarkan id
         $stmt = $this->conn->prepare("SELECT * FROM {$tabel} WHERE id = ? LIMIT 1");
-        $stmt->execute([(int) $id]); //prepare() + masukkan isi $array ke '?' sesuai urutan
-        $row = $stmt->fetch(); // tarik satu baris data dari hasil query
+        $stmt->execute([(int) $id]);
+        $row = $stmt->fetch(); // fetch() & fetchAll(): khusus select (ambil/baca baris data)
         return $row ? $row : null;
     }
 
-    // Simpan data baru ke tabel dari array asosiatif ['kolom' => 'nilai']
-    public function insert($tabel, $data)
-    {
-        if (empty($data)) {
+    // INSERT
+    public function insert($tabel, $data){
+        if (empty($data)){
             return false;
         }
-
-        $columns      = [];
+        $columns = [];
         $placeholders = [];
-        $values       = [];
+        $values = [];
 
-        foreach ($data as $col => $val) { // array data diambil setiap isinya: nama $col dan nilainya $val
-            $columns[]      = $col;
-            $placeholders[] = '?';
-            $values[]       = $val;
+        foreach ($data as $col => $val){
+            $columns[] = $col;
+            $placeholders[] = '?'; // penyesuai antara col dan val supaya selaras (menghitung sekarang di col ke brp dgn jumlah '?')
+            $values[] = $val;
         }
 
-        //implode ($pemisah, $array) untuk menggabungkan array menjadi string, misal ['a', 'b', 'c'] menjadi "a, b, c"
-        $sql = "INSERT INTO {$tabel} (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ")";
+        // implode ($pemisah, $array) [.join() versi php]
+        $sql = "INSERT INTO {$tabel} (" . implode (', ', $columns) . ") VALUES (" . implode(', ', $placeholders).")";
+            // Note: itu placeholder isinya array '?' untuk prepared statement
+            // INSERT INTO nama_tabel (kolom1, kolom2, kolom3) VALUES ('halo1', 'halo2', 'halo3');
 
-        $stmt = $this->conn->prepare($sql);
-        if (!$stmt->execute($values)) { // eksekusi query bersama pengecekan (jika gagal eksekusi query, kembalikan false)
+
+        $stmt = $this->conn->prepare($sql); // prepare(): kirim teks query dengan '?' menuju database dan dikunci (jadi formulir)
+        if (!$stmt->execute($values)){// execute(): memasukkan data $val dalam $values[] ke '?' pada $placeholders (isi formulir)
+        // formulir yang udah diisi ini langsung sekalian disimpan di database
             return false;
         }
 
-        // Kembalikan ID baris yang baru saja masuk
-        return (int) $this->conn->lastInsertId();
+        return (int) $this->conn->lastInsertId(); // kembalikan id AUTO_INCREMENT dari baris yg barusan disimpan
+            // Note: kalo kolomnya bukan AUTO_INCREMENT, bakal return "0"
     }
-
-    // Ubah data pada tabel berdasarkan id
     public function update($tabel, $data, $id)
     {
-        if (empty($data) || (int) $id <= 0) {
+        if (empty($data) || (int) $id <= 0){
             return false;
         }
 
         $sets   = [];
         $values = [];
 
-        foreach ($data as $col => $val) {
+        foreach ($data as $col => $val){
             $sets[]   = "{$col} = ?";
             $values[] = $val;
         }
 
         $values[] = (int) $id; // menambah id di urutan terakhir $values agar sejajar dengan tanda '?' milik "WHERE id = ?"
         $sql      = "UPDATE {$tabel} SET " . implode(', ', $sets) . " WHERE id = ?";
+        //UPDATE nama_tabel SET kolom_1 = nilai_baru_1 , kolom_2 = nilai_baru_2 WHERE id = target_id;
 
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute($values);
