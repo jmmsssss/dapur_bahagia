@@ -19,14 +19,6 @@ window.showToast = function (message, type = 'success') {
   const $container = $('#toast-container');
   if (!$container.length) return;
 
-  const isOwner = window.DB_THEME === 'owner';
-  const surfaceCls = isOwner
-    ? 'bg-owner-surface border-white/20'
-    : 'bg-nori-surface border-nori-border';
-  const closeCls = isOwner
-    ? 'text-zinc-400 hover:text-white'
-    : 'text-nori-muted hover:text-white';
-
   const styles = {
     success: { icon: 'check_circle', color: 'text-green-400' },
     error: { icon: 'error', color: 'text-red-400' },
@@ -35,10 +27,10 @@ window.showToast = function (message, type = 'success') {
   const { icon, color } = styles[type] || styles.info;
 
   const $toast = $(
-    `<div role="status" class="pointer-events-auto rounded-xl border px-4 py-3 flex items-center gap-3 text-white ${surfaceCls}">
+    `<div role="status" class="pointer-events-auto rounded-xl border border-white/20 bg-zinc-900 px-4 py-3 flex items-center gap-3 text-white">
       ${iconSvg(icon, 'text-xl ' + color)}
       <p class="font-semibold text-sm flex-1"></p>
-      <button type="button" aria-label="Tutup notifikasi" class="${closeCls} flex shrink-0">
+      <button type="button" aria-label="Tutup notifikasi" class="text-zinc-400 hover:text-white flex shrink-0">
         ${iconSvg('close', 'text-base')}
       </button>
     </div>`
@@ -48,7 +40,7 @@ window.showToast = function (message, type = 'success') {
   $toast.find('button').on('click', () => $toast.remove());
   $container.append($toast);
 
-  setTimeout(() => $toast.fadeOut(200, () => $toast.remove()), 3200);
+  setTimeout(() => $toast.remove(), 3200);
 };
 
 window.openModalById = function (id) {
@@ -65,8 +57,16 @@ window.updateCartBadge = function (count) {
 
 window.isValidPhone = function (phone) {
   const trimmed = String(phone ?? '').trim();
-  if (!/^[\d\s+-]+$/.test(trimmed)) return false;
-  const digits = trimmed.replace(/\D/g, '');
+  if (trimmed === '') return false;
+  let digits = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed.charAt(i);
+    if (ch >= '0' && ch <= '9') {
+      digits += ch;
+    } else if (ch !== ' ' && ch !== '-' && ch !== '+') {
+      return false;
+    }
+  }
   return digits.length >= 10 && digits.length <= 15;
 };
 
@@ -78,7 +78,10 @@ window.getOrderStatusClass = function (status) {
 
 window.validateImageFile = function (file, label = 'file gambar', maxBytes = 2 * 1024 * 1024) {
   if (!file) return false;
-  if (!/\.(jpe?g|png|webp)$/i.test(String(file.name || ''))) {
+  const name = String(file.name || '').toLowerCase();
+  const dotIdx = name.lastIndexOf('.');
+  const ext = dotIdx !== -1 ? name.substring(dotIdx + 1) : '';
+  if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png' && ext !== 'webp') {
     showToast(`Format ${label} harus JPG, JPEG, PNG, atau WEBP.`, 'error');
     return false;
   }
@@ -91,7 +94,7 @@ window.validateImageFile = function (file, label = 'file gambar', maxBytes = 2 *
 
 window.handleApiError = function (xhr, loginRedirectUrl = 'login.php', fallbackMessage = 'Terjadi kesalahan pada server.') {
   if (xhr?.status === 401) {
-    window.location.href = loginRedirectUrl;
+    window.location.href = loginRedirectUrl || 'login.php';
     return true;
   }
   showToast(xhr?.responseJSON?.message || fallbackMessage, 'error');
@@ -99,7 +102,7 @@ window.handleApiError = function (xhr, loginRedirectUrl = 'login.php', fallbackM
 };
 
 $(function () {
-  // Toggle navigasi mobile
+  // Toggle navigasi mobile (header.php)
   $('#btn-mobile-nav-toggle').on('click', function () {
     const $panel = $('#mobile-nav-panel');
     const willOpen = $panel.hasClass('hidden');
@@ -108,17 +111,11 @@ $(function () {
     setIconSvg($('#mobile-nav-icon'), willOpen ? 'close' : 'menu');
   });
 
-  // Modal logout customer & owner
+  // Modal logout customer (header.php) & owner (owner_sidebar.php)
   $('#btn-open-user-logout').on('click', () => openModalById('user-logout-modal'));
   $('#btn-open-owner-logout').on('click', () => openModalById('owner-logout-modal'));
 
   $(document).on('click', '[data-close-modal]', function () {
     closeModalById($(this).data('close-modal'));
-  });
-
-  $(document).on('click', '.modal-backdrop-close, #user-logout-modal, #owner-logout-modal', function (e) {
-    if (e.target === this) {
-      $(this).removeClass('flex').addClass('hidden');
-    }
   });
 });

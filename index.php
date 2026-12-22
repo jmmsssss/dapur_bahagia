@@ -1,6 +1,5 @@
 <?php
 
-use Menu;
 require_once __DIR__ . '/config/akses.php';
 require_once __DIR__ . '/class/Menu.php';
 

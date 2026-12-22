@@ -19,34 +19,34 @@ $pageTitle = 'Login — Dapur Bahagia';
 <head>
   <?php require __DIR__ . '/includes/styles.php'; ?>
 </head>
-<body class="sandstone-auth-bg text-[#FFFFFF] font-normal min-h-screen relative overflow-x-hidden flex items-center justify-center px-4 sm:px-6 pt-20 pb-10 sm:py-12">
+<body class="sandstone-auth-bg text-white font-normal min-h-screen relative overflow-x-hidden flex items-center justify-center px-4 sm:px-6 pt-20 pb-10 sm:py-12">
 
   <!-- Minimal Back Link -->
   <a
     href="index.php"
-    class="fixed top-4 left-4 sm:top-6 sm:left-6 2xl:top-9 2xl:left-12 z-20 inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#14261B] border border-[#2C4A37] text-[#D5E0D8] hover:text-[#FFFFFF] hover:border-[#4E6E52] transition-colors duration-100 font-semibold text-[12px] leading-[16px]"
+    class="fixed top-4 left-4 sm:top-6 sm:left-6 z-20 inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-nori-dark border border-nori-border text-nori-muted hover:text-white hover:border-[#4E6E52] transition-colors font-semibold text-xs"
   >
-    <?= icon_svg('arrow_back', 'text-[16px]') ?>
+    <?= icon_svg('arrow_back', 'text-base') ?>
     <span>Beranda</span>
   </a>
 
-  <main class="relative z-10 w-full max-w-[460px] 2xl:max-w-[560px]">
-    <div class="w-full rounded-2xl bg-[#1B3123] border border-[#365C45] p-6 sm:p-10 2xl:p-14 flex flex-col gap-5 sm:gap-6 2xl:gap-7">
+  <main class="relative z-10 w-full max-w-[460px]">
+    <div class="w-full rounded-2xl bg-nori-surface border border-nori-border p-6 sm:p-10 flex flex-col gap-5 sm:gap-6">
       <!-- Header + Unified Role Switcher -->
       <div class="flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h1 class="font-semibold text-[28px] sm:text-[34px] 2xl:text-[42px] leading-tight tracking-[-0.01em] text-[#FCF9F2]">
+          <h1 class="font-semibold text-2xl sm:text-3xl text-[#FCF9F2]">
             Login
           </h1>
-          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-[#14251A] border border-[#2C4A37]" role="tablist" aria-label="Pilih tipe akun">
+          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-nori-dark border border-nori-border" role="tablist" aria-label="Pilih tipe akun">
             <button
               type="button"
               role="tab"
               data-role="customer"
               aria-selected="<?= $selectedRole === 'customer' ? 'true' : 'false' ?>"
-              class="role-tab cursor-pointer px-3.5 py-2 rounded-full border font-semibold text-[13px] leading-none transition-colors duration-100 whitespace-nowrap <?= $selectedRole === 'customer'
-                  ? 'border-[#FFFFFF] bg-[#FFFFFF]/15 text-[#FFFFFF]'
-                  : 'border-transparent text-[#D4D4D8] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40' ?>"
+              class="role-tab cursor-pointer px-3.5 py-2 rounded-full border font-semibold text-sm leading-none transition-colors whitespace-nowrap <?= $selectedRole === 'customer'
+                  ? 'border-white bg-white/15 text-white'
+                  : 'border-transparent text-zinc-200 hover:text-white hover:border-white/40' ?>"
             >
               Pelanggan
             </button>
@@ -55,22 +55,22 @@ $pageTitle = 'Login — Dapur Bahagia';
               role="tab"
               data-role="owner"
               aria-selected="<?= $selectedRole === 'owner' ? 'true' : 'false' ?>"
-              class="role-tab cursor-pointer px-3.5 py-2 rounded-full border font-semibold text-[13px] leading-none transition-colors duration-100 whitespace-nowrap <?= $selectedRole === 'owner'
-                  ? 'border-[#FFFFFF] bg-[#FFFFFF]/15 text-[#FFFFFF]'
-                  : 'border-transparent text-[#D4D4D8] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40' ?>"
+              class="role-tab cursor-pointer px-3.5 py-2 rounded-full border font-semibold text-sm leading-none transition-colors whitespace-nowrap <?= $selectedRole === 'owner'
+                  ? 'border-white bg-white/15 text-white'
+                  : 'border-transparent text-zinc-200 hover:text-white hover:border-white/40' ?>"
             >
               Owner
             </button>
           </div>
         </div>
-        <p id="login-subtitle" class="font-normal text-[14px] leading-[20px] 2xl:text-[17px] text-[#D5E0D8]">
+        <p id="login-subtitle" class="font-normal text-sm text-nori-muted">
           <?= $selectedRole === 'customer' ? 'Masuk ke akun Dapur Bahagia Anda terlebih dahulu' : 'Masuk ke panel Owner Dapur Bahagia' ?>
         </p>
       </div>
 
       <!-- Alert Container -->
       <div id="login-alert-box" class="rounded-2xl border border-[#C62828] bg-[#C62828]/20 p-4 flex-col gap-1 <?= $alertMessage !== '' ? 'flex' : 'hidden' ?>" role="alert">
-        <p id="login-alert-text" class="font-normal text-[12px] leading-[16px] 2xl:text-[14px] text-[#FFFFFF]">
+        <p id="login-alert-text" class="font-normal text-xs text-white">
           <?= e($alertMessage) ?>
         </p>
       </div>
@@ -78,11 +78,11 @@ $pageTitle = 'Login — Dapur Bahagia';
       <form id="login-form" action="login_action.php" method="POST" class="flex flex-col gap-5" novalidate>
         <input type="hidden" name="role" id="login-role-input" value="<?= e($selectedRole) ?>" />
         <label class="flex flex-col gap-2">
-          <span id="login-id-label" class="font-normal text-[12px] leading-[16px] 2xl:text-[15px] text-[#D5E0D8] pl-1">
+          <span id="login-id-label" class="font-normal text-xs text-nori-muted pl-1">
             <?= $selectedRole === 'customer' ? 'Email atau Username' : 'Email atau Username Owner' ?>
           </span>
           <div class="relative flex items-center">
-            <?= icon_svg($selectedRole === 'customer' ? 'person' : 'badge', 'absolute left-4 text-[#A9BEB0] text-[22px]', 'login-id-icon') ?>
+            <?= icon_svg($selectedRole === 'customer' ? 'person' : 'badge', 'absolute left-4 text-[#A9BEB0] text-xl', 'login-id-icon') ?>
             <input
               type="text"
               name="identifier"
@@ -90,17 +90,17 @@ $pageTitle = 'Login — Dapur Bahagia';
               value="<?= e($prefillEmail) ?>"
               placeholder="email@contoh.com atau username"
               required
-              class="w-full rounded-full bg-[#14251A]/90 border border-[#2C4A37] pl-12 pr-5 py-3.5 2xl:py-4 text-[14px] leading-[20px] 2xl:text-[16px] text-[#FFFFFF] placeholder:text-[#7E9686] focus:border-[#D95221] focus:ring-1 focus:ring-[#D95221] outline-none transition-colors"
+              class="w-full rounded-full bg-nori-dark/90 border border-nori-border pl-12 pr-5 py-3.5 text-sm text-white placeholder:text-[#7E9686] focus:border-terracotta focus:ring-1 focus:ring-terracotta outline-none transition-colors"
             />
           </div>
         </label>
 
         <label class="flex flex-col gap-2">
-          <span class="font-normal text-[12px] leading-[16px] 2xl:text-[15px] text-[#D5E0D8] pl-1">
+          <span class="font-normal text-xs text-nori-muted pl-1">
             Password
           </span>
           <div class="relative flex items-center">
-            <?= icon_svg('key', 'absolute left-4 text-[#A9BEB0] text-[22px]') ?>
+            <?= icon_svg('key', 'absolute left-4 text-[#A9BEB0] text-xl') ?>
             <input
               type="password"
               name="password"
@@ -108,15 +108,15 @@ $pageTitle = 'Login — Dapur Bahagia';
               placeholder="••••••••"
               autocomplete="current-password"
               required
-              class="w-full rounded-full bg-[#14251A]/90 border border-[#2C4A37] pl-12 pr-12 py-3.5 2xl:py-4 text-[14px] leading-[20px] 2xl:text-[16px] text-[#FFFFFF] placeholder:text-[#7E9686] focus:border-[#D95221] focus:ring-1 focus:ring-[#D95221] outline-none transition-colors"
+              class="w-full rounded-full bg-nori-dark/90 border border-nori-border pl-12 pr-12 py-3.5 text-sm text-white placeholder:text-[#7E9686] focus:border-terracotta focus:ring-1 focus:ring-terracotta outline-none transition-colors"
             />
             <button
               type="button"
               id="btn-toggle-pw"
               aria-label="Tampilkan password"
-              class="absolute right-4 text-[#A9BEB0] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+              class="absolute right-4 text-[#A9BEB0] hover:text-white transition-colors cursor-pointer"
             >
-              <?= icon_svg('visibility_off', 'text-[22px]') ?>
+              <?= icon_svg('visibility_off', 'text-xl') ?>
             </button>
           </div>
         </label>
@@ -124,18 +124,18 @@ $pageTitle = 'Login — Dapur Bahagia';
         <button
           type="submit"
           id="btn-login-submit"
-          class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-[#D95221] text-[#FFFFFF] hover:bg-[#C0461A] transition-colors duration-100 mt-2 cursor-pointer"
+          class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-terracotta text-white hover:bg-terracotta-hover transition-colors mt-2 cursor-pointer"
         >
-          <span id="login-submit-label" class="font-semibold text-[14px] leading-[20px] 2xl:text-[17px]">
+          <span id="login-submit-label" class="font-semibold text-sm">
             <?= $selectedRole === 'customer' ? 'Login' : 'Login Owner' ?>
           </span>
         </button>
       </form>
 
       <div id="register-cta-wrap" class="text-center pt-1 <?= $selectedRole === 'owner' ? 'hidden' : '' ?>">
-        <p class="font-normal text-[12px] leading-[16px] 2xl:text-[15px] text-[#D5E0D8]">
+        <p class="font-normal text-xs text-nori-muted">
           Belum punya akun?
-          <a href="register.php" class="font-semibold text-[12px] leading-[16px] 2xl:text-[15px] text-[#F5B041] hover:underline ml-1">
+          <a href="register.php" class="font-semibold text-xs text-amber-accent hover:underline ml-1">
             Daftar di sini
           </a>
         </p>
@@ -166,12 +166,12 @@ $pageTitle = 'Login — Dapur Bahagia';
           $(this).attr('aria-selected', isSelected ? 'true' : 'false');
           if (isSelected) {
             $(this)
-              .removeClass('border-transparent text-[#D4D4D8]')
-              .addClass('border-[#FFFFFF] bg-[#FFFFFF]/15 text-[#FFFFFF]');
+              .removeClass('border-transparent text-zinc-200')
+              .addClass('border-white bg-white/15 text-white');
           } else {
             $(this)
-              .removeClass('border-[#FFFFFF] bg-[#FFFFFF]/15 text-[#FFFFFF]')
-              .addClass('border-transparent text-[#D4D4D8]');
+              .removeClass('border-white bg-white/15 text-white')
+              .addClass('border-transparent text-zinc-200');
           }
         });
 

@@ -33,20 +33,20 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
     require __DIR__ . '/includes/header.php';
   ?>
 
-  <main class="flex-1 max-w-[1440px] 2xl:max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-14 py-6 sm:py-10 flex flex-col gap-5 sm:gap-6">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-14 py-6 sm:py-10 flex flex-col gap-5 sm:gap-6">
     <div>
       <a
         href="menu.php"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1B3123] text-[#FFFFFF] border border-[#2C4A37] hover:bg-[#284734] transition-colors duration-100 font-semibold text-[12px] leading-[16px]"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-nori-surface text-white border border-nori-border hover:bg-nori-hover transition-colors font-semibold text-xs"
       >
-        <?= icon_svg('arrow_back', 'text-[16px]') ?>
+        <?= icon_svg('arrow_back', 'text-base') ?>
         <span>Kembali ke Katalog Menu</span>
       </a>
     </div>
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch lg:min-h-[500px] xl:min-h-[540px]">
       <!-- Single Product Photo -->
-      <div class="lg:col-span-6 bg-[#1B3123] border border-[#2C4A37] rounded-2xl overflow-hidden flex flex-col h-full">
+      <div class="lg:col-span-6 bg-nori-surface border border-nori-border rounded-2xl overflow-hidden flex flex-col h-full">
         <div class="relative flex-1 min-h-[260px] sm:min-h-[360px] lg:min-h-[460px] overflow-hidden">
           <img
             id="detail-main-img"
@@ -58,28 +58,28 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
       </div>
 
       <!-- Variant Selection & Add to Cart -->
-      <div class="lg:col-span-6 bg-[#1B3123] border border-[#2C4A37] rounded-2xl p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-6 text-[#FFFFFF]">
+      <div class="lg:col-span-6 bg-nori-surface border border-nori-border rounded-2xl p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-6 text-white">
         <div class="flex flex-col gap-5 sm:gap-6">
           <div class="flex flex-col gap-2">
-            <h1 class="font-semibold text-[24px] leading-[32px] sm:text-[30px] sm:leading-[38px] tracking-[-0.01em] text-[#FFFFFF]">
+            <h1 class="font-semibold text-2xl sm:text-3xl text-white">
               <?= e($menu['nama']) ?>
             </h1>
-            <p class="font-normal text-[13px] sm:text-[14px] leading-[20px] text-[#D5E0D8] text-pretty leading-relaxed">
+            <p class="font-normal text-sm text-nori-muted">
               <?= e($menu['deskripsi']) ?>
             </p>
           </div>
 
           <!-- Variant Radio Group -->
           <div class="flex flex-col gap-3">
-            <span class="font-semibold text-[14px] leading-[20px] text-[#FFFFFF]">
+            <span class="font-semibold text-sm text-white">
               Pilih Varian Porsi (Wajib)
             </span>
             <div class="grid grid-cols-1 gap-3" role="radiogroup" aria-label="Pilihan Varian">
               <?php foreach ($variants as $idx => $v): ?>
                 <?php $checked = ($idx === 0); ?>
-                <label class="variant-card cursor-pointer flex items-center justify-between gap-3 p-4 sm:p-5 rounded-xl transition-colors duration-100 <?= $checked
-                    ? 'bg-[#D95221]/20 border-2 border-[#D95221]'
-                    : 'bg-[#14251A] border border-[#2C4A37] hover:border-[#D95221]/60' ?>">
+                <label class="variant-card cursor-pointer flex items-center justify-between gap-3 p-4 sm:p-5 rounded-xl transition-colors <?= $checked
+                    ? 'bg-terracotta/20 border-2 border-terracotta'
+                    : 'bg-nori-dark border border-nori-border hover:border-terracotta/60' ?>">
                   <div class="flex items-center gap-3 min-w-0">
                     <input
                       type="radio"
@@ -87,16 +87,16 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
                       value="<?= e($v['nama']) ?>"
                       data-harga="<?= (int) $v['harga'] ?>"
                       <?= $checked ? 'checked' : '' ?>
-                      class="variant-radio text-[#D95221] focus:ring-[#D95221] bg-[#14251A] border-[#365C45] shrink-0"
+                      class="variant-radio text-terracotta focus:ring-terracotta bg-nori-dark border-nori-border shrink-0"
                     />
                     <div class="min-w-0">
-                      <p class="font-semibold text-[14px] leading-[20px] text-[#FFFFFF]"><?= e($v['nama']) ?></p>
+                      <p class="font-semibold text-sm text-white"><?= e($v['nama']) ?></p>
                       <?php if (!empty($v['deskripsi'])): ?>
-                        <p class="font-normal text-[12px] leading-[16px] text-[#C8D8CE]"><?= e($v['deskripsi']) ?></p>
+                        <p class="font-normal text-xs text-nori-muted"><?= e($v['deskripsi']) ?></p>
                       <?php endif; ?>
                     </div>
                   </div>
-                  <span class="variant-price font-semibold text-[15px] sm:text-[16px] leading-[24px] tabular-nums shrink-0 <?= $checked ? 'text-[#FF8A4D]' : 'text-[#FFFFFF]' ?>">
+                  <span class="variant-price font-semibold text-base shrink-0 <?= $checked ? 'text-[#FF8A4D]' : 'text-white' ?>">
                     <?= e(format_rupiah($v['harga'])) ?>
                   </span>
                 </label>
@@ -106,33 +106,33 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
         </div>
 
         <div class="flex flex-col gap-5 mt-auto">
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#2C4A37]">
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-nori-border">
             <div class="flex items-center gap-3 sm:gap-4">
-              <span class="font-semibold text-[14px] leading-[20px] text-[#FFFFFF]">Jumlah</span>
-              <div class="inline-flex items-center rounded-full bg-[#14251A] border border-[#2C4A37] p-1">
+              <span class="font-semibold text-sm text-white">Jumlah</span>
+              <div class="inline-flex items-center rounded-full bg-nori-dark border border-nori-border p-1">
                 <button
                   type="button"
                   id="btn-qty-minus"
                   aria-label="Kurangi jumlah"
-                  class="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#FFFFFF] hover:bg-[#284734] cursor-pointer"
+                  class="w-9 h-9 rounded-full inline-flex items-center justify-center text-white hover:bg-nori-hover cursor-pointer"
                 >
-                  <?= icon_svg('remove', 'text-[16px]') ?>
+                  <?= icon_svg('remove', 'text-base') ?>
                 </button>
-                <span id="detail-qty" class="w-10 text-center font-semibold text-[14px] text-[#FFFFFF] tabular-nums"><?= (int) $defaultQty ?></span>
+                <span id="detail-qty" class="w-10 text-center font-semibold text-sm text-white"><?= (int) $defaultQty ?></span>
                 <button
                   type="button"
                   id="btn-qty-plus"
                   aria-label="Tambah jumlah"
-                  class="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#FFFFFF] hover:bg-[#284734] cursor-pointer"
+                  class="w-9 h-9 rounded-full inline-flex items-center justify-center text-white hover:bg-nori-hover cursor-pointer"
                 >
-                  <?= icon_svg('add', 'text-[16px]') ?>
+                  <?= icon_svg('add', 'text-base') ?>
                 </button>
               </div>
             </div>
 
             <div class="text-right ml-auto">
-              <p class="font-normal text-[12px] leading-[16px] text-[#C8D8CE]">Subtotal</p>
-              <p id="detail-subtotal" class="font-semibold text-[20px] sm:text-[24px] leading-[28px] sm:leading-[32px] text-[#F5B041] tabular-nums">
+              <p class="font-normal text-xs text-nori-muted">Subtotal</p>
+              <p id="detail-subtotal" class="font-semibold text-xl sm:text-2xl text-amber-accent">
                 <?= e(format_rupiah($defaultSub)) ?>
               </p>
             </div>
@@ -141,10 +141,10 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
           <button
             type="button"
             id="btn-add-to-cart"
-            class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#D95221] text-[#FFFFFF] hover:bg-[#C0461A] transition-colors duration-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#D95221]"
+            class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-terracotta text-white hover:bg-terracotta-hover transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-terracotta"
           >
-            <?= icon_svg('add_shopping_cart', 'text-[16px]') ?>
-            <span class="font-semibold text-[14px] leading-[20px]">Masukkan Ke Keranjang</span>
+            <?= icon_svg('add_shopping_cart', 'text-base') ?>
+            <span class="font-semibold text-sm">Masukkan Ke Keranjang</span>
           </button>
         </div>
       </div>
@@ -154,20 +154,20 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
   <!-- Modal: Berhasil Masuk Keranjang -->
   <div
     id="cart-success-modal"
-    class="fixed inset-0 z-50 bg-[#0D1A12]/80 hidden items-center justify-center p-4 modal-backdrop-close"
+    class="fixed inset-0 z-50 bg-nori-backdrop/80 hidden items-center justify-center p-4 modal-backdrop-close"
     role="dialog"
     aria-modal="true"
     aria-labelledby="cart-modal-title"
   >
-    <div class="bg-[#1B3123] rounded-2xl p-5 sm:p-7 max-w-[480px] w-full max-h-[90vh] overflow-y-auto text-[#FFFFFF] flex flex-col gap-5 border border-[#365C45]">
+    <div class="bg-nori-surface rounded-2xl p-5 sm:p-7 max-w-[480px] w-full max-h-[90vh] overflow-y-auto text-white flex flex-col gap-5 border border-nori-border">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <span class="w-11 h-11 rounded-full bg-[#4ADE80]/20 text-[#4ADE80] inline-flex items-center justify-center shrink-0">
-            <?= icon_svg('check_circle', 'text-[24px]') ?>
+          <span class="w-11 h-11 rounded-full bg-green-400/20 text-green-400 inline-flex items-center justify-center shrink-0">
+            <?= icon_svg('check_circle', 'text-2xl') ?>
           </span>
           <div>
-            <p class="font-normal text-[12px] leading-[16px] text-[#C8D8CE]">Keranjang Belanja</p>
-            <h2 id="cart-modal-title" class="font-semibold text-[20px] leading-[28px] text-[#FFFFFF]">
+            <p class="font-normal text-xs text-nori-muted">Keranjang Belanja</p>
+            <h2 id="cart-modal-title" class="font-semibold text-xl text-white">
               Berhasil Masuk Keranjang
             </h2>
           </div>
@@ -176,33 +176,33 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
           type="button"
           data-close-modal="cart-success-modal"
           aria-label="Tutup dialog"
-          class="w-9 h-9 rounded-full bg-[#14251A] border border-[#2C4A37] hover:bg-[#243F2E] text-[#D5E0D8] hover:text-[#FFFFFF] inline-flex items-center justify-center shrink-0 transition-colors duration-100 cursor-pointer"
+          class="w-9 h-9 rounded-full bg-nori-dark border border-nori-border hover:bg-nori-hover text-nori-muted hover:text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
         >
-          <?= icon_svg('close', 'text-[16px]') ?>
+          <?= icon_svg('close', 'text-base') ?>
         </button>
       </div>
 
-      <div class="bg-[#14251A] border border-[#2C4A37] rounded-xl p-4 flex items-center justify-between gap-4">
+      <div class="bg-nori-dark border border-nori-border rounded-xl p-4 flex items-center justify-between gap-4">
         <div>
-          <p class="font-semibold text-[14px] leading-[20px] text-[#FFFFFF]"><?= e($menu['nama']) ?></p>
-          <p id="modal-cart-summary" class="font-normal text-[12px] leading-[16px] text-[#C8D8CE]"></p>
+          <p class="font-semibold text-sm text-white"><?= e($menu['nama']) ?></p>
+          <p id="modal-cart-summary" class="font-normal text-xs text-nori-muted"></p>
         </div>
-        <span id="modal-cart-subtotal" class="font-semibold text-[16px] text-[#F5B041] tabular-nums shrink-0"></span>
+        <span id="modal-cart-subtotal" class="font-semibold text-base text-amber-accent shrink-0"></span>
       </div>
 
       <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
         <a
           href="menu.php"
-          class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-[#284734] border border-[#365C45] text-[#FFFFFF] hover:bg-[#365C45] transition-colors duration-100"
+          class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-nori-hover border border-nori-border text-white hover:bg-nori-border transition-colors"
         >
-          <span class="font-semibold text-[12px] leading-[16px]">Kembali ke Katalog Menu</span>
+          <span class="font-semibold text-xs">Kembali ke Katalog Menu</span>
         </a>
         <a
           href="keranjang.php"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#D95221] text-[#FFFFFF] hover:bg-[#C0461A] transition-colors duration-100"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-terracotta text-white hover:bg-terracotta-hover transition-colors"
         >
-          <?= icon_svg('shopping_cart', 'text-[16px]') ?>
-          <span class="font-semibold text-[12px] leading-[16px]">Lihat Keranjang</span>
+          <?= icon_svg('shopping_cart', 'text-base') ?>
+          <span class="font-semibold text-xs">Lihat Keranjang</span>
         </a>
       </div>
     </div>
@@ -233,13 +233,13 @@ $pageTitle = $menu['nama'] . ' — Dapur Bahagia';
         varianNama   = $checked.val();
 
         $('.variant-card').each(function () {
-          $(this).removeClass('bg-[#D95221]/20 border-2 border-[#D95221]').addClass('bg-[#14251A] border border-[#2C4A37]');
-          $(this).find('.variant-price').removeClass('text-[#FF8A4D]').addClass('text-[#FFFFFF]');
+          $(this).removeClass('bg-terracotta/20 border-2 border-terracotta').addClass('bg-nori-dark border border-nori-border');
+          $(this).find('.variant-price').removeClass('text-[#FF8A4D]').addClass('text-white');
         });
 
         var $card = $checked.closest('.variant-card');
-        $card.removeClass('bg-[#14251A] border border-[#2C4A37]').addClass('bg-[#D95221]/20 border-2 border-[#D95221]');
-        $card.find('.variant-price').removeClass('text-[#FFFFFF]').addClass('text-[#FF8A4D]');
+        $card.removeClass('bg-nori-dark border border-nori-border').addClass('bg-terracotta/20 border-2 border-terracotta');
+        $card.find('.variant-price').removeClass('text-white').addClass('text-[#FF8A4D]');
 
         refreshSubtotal();
       });
