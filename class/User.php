@@ -106,8 +106,8 @@ class User extends Database{
         }
 
         $hash = password_hash($password, PASSWORD_BCRYPT);
-        try {
-            $newId = $this->insert(self::TABLE_USERS, [
+        try { 
+            $newId = $this->insert(self::TABLE_USERS, [ // masukkan data register ke database
                 'nama' => $nama,
                 'username' => $username,
                 'email' => $email,
