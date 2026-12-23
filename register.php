@@ -8,7 +8,7 @@ if (is_logged_in()) {
 }
 
 $alertMessage  = '';
-$infoMessage   = (string) ($_SESSION['register_info'] ?? '');
+$infoMessage   = (string) ($_SESSION['register_info'] ?? ''); //pesan akun belum terdaftar dari login_action ke register
 $regIdentifier = trim((string) ($_SESSION['register_identifier'] ?? ''));
 unset($_SESSION['register_info'], $_SESSION['register_identifier']);
 
@@ -17,7 +17,7 @@ $username = '';
 $email    = '';
 
 if ($regIdentifier !== '') {
-    if (strpos($regIdentifier, '@') !== false) {
+    if (strpos($regIdentifier, '@') !== false) { //verifikasi email
         $email = $regIdentifier;
     } else {
         $username = $regIdentifier;
