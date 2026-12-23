@@ -8,24 +8,26 @@ if (is_logged_in()) {
 }
 
 $alertMessage  = '';
-$infoMessage   = (string) ($_SESSION['register_info'] ?? ''); //pesan akun belum terdaftar dari login_action ke register
-$regIdentifier = trim((string) ($_SESSION['register_identifier'] ?? ''));
-unset($_SESSION['register_info'], $_SESSION['register_identifier']);
+$infoMessage   = (string) ($_SESSION['register_info'] ?? ''); //pesan notifikasi dari login_action ke register
+$regIdentifier = trim((string) ($_SESSION['register_identifier'] ?? '')); //menyimpan riwayat email/username yang sebelumnya diketik di login page, supaya autofill di register page
+
+unset($_SESSION['register_info'], $_SESSION['register_identifier']); //mengosongkan pesan dan riwayat pada session
 
 $nama     = '';
 $username = '';
 $email    = '';
 
+//cek apakah input username atau email
 if ($regIdentifier !== '') {
-    if (strpos($regIdentifier, '@') !== false) { //verifikasi email
+    if (strpos($regIdentifier, '@') !== false) {
         $email = $regIdentifier;
     } else {
         $username = $regIdentifier;
     }
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $nama     = trim((string) ($_POST['nama'] ?? ''));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { // $_SERVER: permintaan HTTP saat ini (cek apakah html panggil POST atau tidak)
+    $nama     = trim((string) ($_POST['nama'] ?? '')); // $_POST: ambil data dari input form html <form method="POST">
     $username = trim((string) ($_POST['username'] ?? ''));
     $email    = trim((string) ($_POST['email'] ?? ''));
 
