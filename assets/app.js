@@ -49,7 +49,7 @@ window.closeModalById = function (id) {
   $('#' + id).removeClass('flex').addClass('hidden');
 };
 
-window.updateCartBadge = function (count) { //
+window.updateCartBadge = function (count) { //perbarui angka pada jumlah item keranjang agar tetap sinkron dengan jumlah terbaru
   $('.js-cart-count').text(Math.max(0, Number(count || 0)));
 };
 
