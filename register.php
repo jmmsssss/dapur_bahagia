@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { // $_SERVER: permintaan HTTP saat i
     $userModel = new User();
     $res       = $userModel->register($_POST);
 
-    if ($res['success'] && !empty($res['user'])) {
+    if ($res['success'] && !empty($res['user'])) { // simpan data login ke server lewat session
         $newUser = $res['user'];
         $_SESSION['user_id']  = (int) $newUser['id'];
         $_SESSION['username'] = (string) $newUser['username'];
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { // $_SERVER: permintaan HTTP saat i
         $_SESSION['email']    = (string) $newUser['email'];
         $_SESSION['role']     = (string) $newUser['role'];
 
-        header('Location: index.php?registered=1');
+        header('Location: index.php');
         exit;
     }
 
@@ -226,8 +226,8 @@ $pageTitle = 'Register — Dapur Bahagia';
       }
 
       $('#register-form').on('submit', function (e) {
-        var nama     = $('#reg-nama').val().trim();
-        var username = $('#reg-username').val().trim();
+        var nama     = $('#reg-nama').val().trim(); // val() buat ambil nilai dari class reg-nama
+        var username = $('#reg-username').val().trim(); // trim() buat hapus spasi kosong di awal & akhir
         var email    = $('#reg-email').val().trim();
         var password = $('#reg-password').val();
         var confirm  = $('#reg-confirm-password').val();
@@ -238,7 +238,7 @@ $pageTitle = 'Register — Dapur Bahagia';
           return false;
         }
 
-        var atPos  = email.indexOf('@');
+        var atPos  = email.indexOf('@'); // cek keberadaan index (kalo gaada, hasil -1)
         var dotPos = email.lastIndexOf('.');
         var hasSpace = email.indexOf(' ') !== -1;
         if (hasSpace || atPos < 1 || dotPos <= atPos + 1 || dotPos >= email.length - 1) {
@@ -265,7 +265,7 @@ $pageTitle = 'Register — Dapur Bahagia';
         hideRegisterError();
       });
 
-      $('#btn-toggle-reg-pw').on('click', function () {
+      $('#btn-toggle-reg-pw').on('click', function () { //toggle show/hide password
         var $pw = $('#reg-password');
         var $cf = $('#reg-confirm-password');
         var isHidden = $pw.attr('type') === 'password';

@@ -6,11 +6,12 @@ if (is_logged_in()) {
     exit;
 }
 
-$selectedRole  = ($_SESSION['login_role'] ?? ($_GET['role'] ?? 'customer')) === 'owner' ? 'owner' : 'customer';
+//cek role (owner/customer). kalo blm dibuat, maka '' === 'owner' false, maka tersimpan 'customer'
+$selectedRole  = ($_SESSION['login_role'] ?? '') === 'owner' ? 'owner' : 'customer';
 $alertMessage  = (string) ($_SESSION['login_error'] ?? '');
 $prefillEmail  = (string) ($_SESSION['login_email'] ?? '');
 
-unset($_SESSION['login_error'], $_SESSION['login_role'], $_SESSION['login_email']);
+unset($_SESSION['login_error'], $_SESSION['login_role'], $_SESSION['login_email']); //bersihkan variabel2 session
 
 $pageTitle = 'Login — Dapur Bahagia';
 ?>
@@ -156,14 +157,14 @@ $pageTitle = 'Login — Dapur Bahagia';
         $('#login-alert-box').removeClass('flex').addClass('hidden');
       }
 
-      $('.role-tab').on('click', function () {
-        var nextRole = $(this).data('role');
+      $('.role-tab').on('click', function () { //cari button dengan class role-tab, this merujuk pada tombol yg barusan diklik (role-tab)
+        var nextRole = $(this).data('role'); //ambil role dari data-role="lalala"
         hideLoginError();
-        $('#login-role-input').val(nextRole);
+        $('#login-role-input').val(nextRole); //mengubah value pada input ber-id #login-role-input menjadi nextRole
 
-        $('.role-tab').each(function () {
-          var isSelected = $(this).data('role') === nextRole;
-          $(this).attr('aria-selected', isSelected ? 'true' : 'false');
+        $('.role-tab').each(function () { //cek semua tombol berclass role-tab satu per satu (looping), disini this itu kyk 'i'
+          var isSelected = $(this).data('role') === nextRole; //periksa apakah role sesuai dengan nextRole
+          $(this).attr('aria-selected', isSelected ? 'true' : 'false'); //cocokkan aria-selected (penanda tekan role di front-end)
           if (isSelected) {
             $(this)
               .removeClass('border-transparent text-zinc-200')
@@ -186,7 +187,7 @@ $pageTitle = 'Login — Dapur Bahagia';
           $('#login-id-label').text('Email atau Username');
           setIconSvg($('#login-id-icon'), 'person');
           $('#login-submit-label').text('Login');
-          $('#register-cta-wrap').removeClass('hidden');
+          $('#register-cta-wrap').removeClass('hidden'); //sembunyikan tulisan "Belum punya akun? Daftar di sini"
         }
       });
 
@@ -198,14 +199,14 @@ $pageTitle = 'Login — Dapur Bahagia';
           e.preventDefault();
           showLoginError('Email/Username dan Password tidak boleh kosong.');
           if (identifier === '') {
-            $('#login-identifier').trigger('focus');
+            $('#login-identifier').trigger('focus'); // .trigger('focus') kayak efek klik input button, tapi dari jquery (supaya diisi)
           } else {
             $('#login-password').trigger('focus');
           }
           return false;
         }
 
-        if (identifier.indexOf('@') !== -1) {
+        if (identifier.indexOf('@') !== -1) { //kalo identifiernya berupa email, verifikasi format email
           var atPos  = identifier.indexOf('@');
           var dotPos = identifier.lastIndexOf('.');
           var hasSpace = identifier.indexOf(' ') !== -1;
@@ -220,7 +221,7 @@ $pageTitle = 'Login — Dapur Bahagia';
         hideLoginError();
       });
 
-      $('#btn-toggle-pw').on('click', function () {
+      $('#btn-toggle-pw').on('click', function () { //toggle show/hide password
         var $pw = $('#login-password');
         var isHidden = $pw.attr('type') === 'password';
         $pw.attr('type', isHidden ? 'text' : 'password');
