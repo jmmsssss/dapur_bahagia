@@ -2,7 +2,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($pageTitle) ?></title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
     tailwind.config = {
@@ -61,11 +61,6 @@
         vertical-align: middle;
     }
 
-    html,
-    body {
-        font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-    }
-
     .nori-bg {
         background-image: url('images/noribg.jpeg');
         background-size: cover;
@@ -75,8 +70,7 @@
     .sandstone-bg,
     .sandstone-auth-bg {
         background-color: #EFE2CE;
-        background-image:
-            url('images/sandstonebg.jpeg');
+        background-image: url('images/sandstonebg.jpeg');
         background-size: cover;
         background-position: center;
     }

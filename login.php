@@ -20,7 +20,7 @@ $pageTitle = 'Login — Dapur Bahagia';
 <head>
   <?php require __DIR__ . '/includes/styles.php'; ?>
 </head>
-<body class="sandstone-auth-bg text-white font-normal min-h-screen relative overflow-x-hidden flex items-center justify-center px-4 sm:px-6 pt-20 pb-10 sm:py-12">
+<body class="sandstone-auth-bg text-white min-h-screen relative overflow-x-hidden flex items-center justify-center px-4 sm:px-6 pt-20 pb-10 sm:py-12">
 
   <!-- Minimal Back Link -->
   <a
