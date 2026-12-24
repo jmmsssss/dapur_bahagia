@@ -8,7 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 
 // simpan input dari user
-$role           = (string) ($_POST['role'] ?? '' === User::ROLE_OWNER ? User::ROLE_OWNER : User::ROLE_CUSTOMER);
+$role           = (($_POST['role'] ?? '') === User::ROLE_OWNER) ? User::ROLE_OWNER : User::ROLE_CUSTOMER;
 $identifier     = trim((string) ($_POST['identifier'] ?? ''));
 $password       = (string) ($_POST['password'] ?? '');
 
