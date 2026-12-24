@@ -67,10 +67,7 @@
     }
 
     .nori-bg {
-        background-color: #1B3123;
-        background-image:
-            linear-gradient(rgba(20, 39, 27, 0.85), rgba(27, 49, 35, 0.9)),
-            url('images/noribg.jpg');
+        background-image: url('images/noribg.jpeg');
         background-size: cover;
         background-position: center;
     }
@@ -79,8 +76,7 @@
     .sandstone-auth-bg {
         background-color: #EFE2CE;
         background-image:
-            linear-gradient(rgba(247, 239, 224, 0.32), rgba(235, 221, 198, 0.42)),
-            url('images/sandstonebg.jpg');
+            url('images/sandstonebg.jpeg');
         background-size: cover;
         background-position: center;
     }
