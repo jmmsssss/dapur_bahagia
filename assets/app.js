@@ -80,6 +80,9 @@ $(function () {
   });
 });
 
+// =========================================================================
+// BAGIAN LIAN & JODY
+// =========================================================================
 window.isValidPhone = function (phone) {
   const trimmed = String(phone ?? '').trim();
   if (trimmed === '') return false;
@@ -95,9 +98,6 @@ window.isValidPhone = function (phone) {
   return digits.length >= 10 && digits.length <= 15;
 };
 
-// =========================================================================
-// BAGIAN LIAN & JODY
-// =========================================================================
 window.getOrderStatusClass = function (status) {
   if (['Belum Bayar', 'Belum Dibayar'].includes(status)) return 'text-red-400';
   if (['Selesai', 'Lunas & Selesai'].includes(status)) return 'text-green-400';
