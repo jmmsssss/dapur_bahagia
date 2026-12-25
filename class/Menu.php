@@ -1,4 +1,4 @@
-<?php
+<?php //BAGIAN JAMES
 
 // child class menu berisi varian dinamis dan keranjang pelanggan
 require_once __DIR__ . '/Database.php';

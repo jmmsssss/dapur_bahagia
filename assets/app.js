@@ -1,5 +1,4 @@
-// Utilitas JavaScript bersama — Dapur Bahagia
-
+// BAGIAN JAMES
 window.escapeHtml = function (str) { // anti-XSS
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -53,43 +52,6 @@ window.updateCartBadge = function (count) { //perbarui angka pada jumlah item ke
   $('.js-cart-count').text(Math.max(0, Number(count || 0)));
 };
 
-window.isValidPhone = function (phone) {
-  const trimmed = String(phone ?? '').trim();
-  if (trimmed === '') return false;
-  let digits = '';
-  for (let i = 0; i < trimmed.length; i++) {
-    const ch = trimmed.charAt(i);
-    if (ch >= '0' && ch <= '9') {
-      digits += ch;
-    } else if (ch !== ' ' && ch !== '-' && ch !== '+') {
-      return false;
-    }
-  }
-  return digits.length >= 10 && digits.length <= 15;
-};
-
-window.getOrderStatusClass = function (status) {
-  if (['Belum Bayar', 'Belum Dibayar'].includes(status)) return 'text-red-400';
-  if (['Selesai', 'Lunas & Selesai'].includes(status)) return 'text-green-400';
-  return 'text-amber-accent';
-};
-
-window.validateImageFile = function (file, label = 'file gambar', maxBytes = 2 * 1024 * 1024) {
-  if (!file) return false;
-  const name = String(file.name || '').toLowerCase();
-  const dotIdx = name.lastIndexOf('.');
-  const ext = dotIdx !== -1 ? name.substring(dotIdx + 1) : '';
-  if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png' && ext !== 'webp') {
-    showToast(`Format ${label} harus JPG, JPEG, PNG, atau WEBP.`, 'error');
-    return false;
-  }
-  if (file.size <= 0 || file.size > maxBytes) {
-    showToast(`Ukuran ${label} maksimal ${Math.round(maxBytes / (1024 * 1024))}MB.`, 'error');
-    return false;
-  }
-  return true;
-};
-
 window.handleApiError = function (xhr, loginRedirectUrl = 'login.php', fallbackMessage = 'Terjadi kesalahan pada server.') {
   if (xhr?.status === 401) {
     window.location.href = loginRedirectUrl || 'login.php';
@@ -117,3 +79,43 @@ $(function () {
     closeModalById($(this).data('close-modal'));
   });
 });
+
+window.isValidPhone = function (phone) {
+  const trimmed = String(phone ?? '').trim();
+  if (trimmed === '') return false;
+  let digits = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed.charAt(i);
+    if (ch >= '0' && ch <= '9') {
+      digits += ch;
+    } else if (ch !== ' ' && ch !== '-' && ch !== '+') {
+      return false;
+    }
+  }
+  return digits.length >= 10 && digits.length <= 15;
+};
+
+// =========================================================================
+// BAGIAN LIAN & JODY
+// =========================================================================
+window.getOrderStatusClass = function (status) {
+  if (['Belum Bayar', 'Belum Dibayar'].includes(status)) return 'text-red-400';
+  if (['Selesai', 'Lunas & Selesai'].includes(status)) return 'text-green-400';
+  return 'text-amber-accent';
+};
+
+window.validateImageFile = function (file, label = 'file gambar', maxBytes = 2 * 1024 * 1024) {
+  if (!file) return false;
+  const name = String(file.name || '').toLowerCase();
+  const dotIdx = name.lastIndexOf('.');
+  const ext = dotIdx !== -1 ? name.substring(dotIdx + 1) : '';
+  if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png' && ext !== 'webp') {
+    showToast(`Format ${label} harus JPG, JPEG, PNG, atau WEBP.`, 'error');
+    return false;
+  }
+  if (file.size <= 0 || file.size > maxBytes) {
+    showToast(`Ukuran ${label} maksimal ${Math.round(maxBytes / (1024 * 1024))}MB.`, 'error');
+    return false;
+  }
+  return true;
+};
