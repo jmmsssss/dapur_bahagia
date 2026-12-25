@@ -1,30 +1,213 @@
 <?php
-/**
- * Child Class Menu (extends Database)
- * Mengelola katalog menu, varian dinamis (sistem pre-order), dan keranjang pelanggan.
- */
 
+// child class menu berisi varian dinamis dan keranjang pelanggan
 require_once __DIR__ . '/Database.php';
 
-class Menu extends Database
-{
-    public const BADGE_TERRACOTTA = 'terracotta';
-    public const BADGE_NORI       = 'nori';
+class Menu extends Database {
+    // hitung isi keranjang (header.php)
+    public function getCartCount(int $userId): int {
+        $sql  = 'SELECT COALESCE(SUM(qty), 0) AS total_qty FROM ' . self::TABLE_CART_ITEMS . ' WHERE user_id = ?';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch() ?: null;
+        return (int) ($row['total_qty'] ?? 0);
+    }
 
-    /**
-     * Format satu baris varian dari database.
-     */
-    private function formatVariant(array $v): array
-    {
+    // format 1 row varian dari database (helper fungsi getAllWithVariants)
+    private function formatVariant(array $v): array {
         return [
-            'id'          => (int) $v['id'],
+            'id' => (int) $v['id'],
             'kode_varian' => $v['kode_varian'] !== '' ? $v['kode_varian'] : 'v-' . $v['id'],
-            'nama'        => (string) $v['nama'],
-            'deskripsi'   => (string) ($v['deskripsi'] ?? ''),
-            'harga'       => (int) $v['harga'],
-            'tambahan'    => (int) $v['tambahan'],
+            'nama' => (string) $v['nama'],
+            'deskripsi' => (string) ($v['deskripsi'] ?? ''),
+            'harga' => (int) $v['harga'],
+            'tambahan' => (int) $v['tambahan'],
         ];
     }
+
+    // getter seluruh menu & variannya
+    public function getAllWithVariants(string $search = '', string $filter = 'all'): array
+    {
+        $sql    = 'SELECT * FROM ' . self::TABLE_MENUS . '';
+        $params = [];
+
+        $q = trim($search);
+        if ($q !== '') {
+            $like = '%' . $q . '%';
+            $sql .= ' WHERE (nama LIKE ? OR subtitle LIKE ? OR deskripsi LIKE ? OR badge LIKE ? OR EXISTS (SELECT 1 FROM ' . self::TABLE_MENU_VARIANTS . ' mv WHERE mv.menu_id = ' . self::TABLE_MENUS . '.id AND (mv.nama LIKE ? OR mv.deskripsi LIKE ?)))';
+            $params = [$like, $like, $like, $like, $like, $like];
+        }
+        $sql .= ' ORDER BY id ASC';
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        $menus = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        if (empty($menus)) {
+            return [];
+        }
+
+        $stmtVars = $this->conn->query('SELECT * FROM ' . self::TABLE_MENU_VARIANTS . ' ORDER BY id ASC');
+        $allVariants = $stmtVars->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $variantsByMenu = [];
+        foreach ($allVariants as $v) {
+            $variantsByMenu[(int) $v['menu_id']][] = $this->formatVariant($v);
+        }
+
+        $result = [];
+        foreach ($menus as $m) {
+            $mid = (int) $m['id'];
+            if ($filter === 'paket') {
+                $isPaket = (
+                    stripos((string) $m['badge'], 'paket') !== false
+                    || stripos((string) $m['subtitle'], 'paket') !== false
+                    || stripos((string) $m['slug'], 'birthday') !== false
+                    || stripos((string) $m['nama'], 'birthday') !== false
+                );
+                if (!$isPaket) {
+                    continue;
+                }
+            }
+            $m['id'] = $mid;
+            $m['harga'] = (int) $m['harga'];
+            $m['varian'] = $variantsByMenu[$mid] ?? [];
+            $result[] = $m;
+        }
+        return $result;
+    }
+
+    // getter keranjang (index.php)
+    public function getCartItems(int $userId): array {
+        $sql = 'SELECT * FROM ' . self::TABLE_CART_ITEMS . ' WHERE user_id = ? ORDER BY id';
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([$userId]);
+        $rows = $stmt->fetchAll() ?: [];
+
+        foreach ($rows as &$r){ // &: $r terhubung langsung ke elemen asli di dalam $rows. Jadi data di dalam $rows langsung ikut berubah secara permanen.
+            $r['id'] = (int) $r['id'];
+            $r['menu_id'] = (int) $r['menu_id'];
+            $r['harga_satuan'] = (int) $r['harga_satuan'];
+            $r['qty'] = (int) $r['qty'];
+        }
+        unset($r);
+
+        return $rows;
+    }
+
+    // getter 1 row menu+variants berdasarkan ID (helper addToCart)
+    public function getByIdWithVariants($id) {
+        $menu = $this->findById(self::TABLE_MENUS, $id);
+        if (!$menu) {
+            return null;
+        }
+        $stmtVar = $this->conn->prepare('SELECT * FROM ' . self::TABLE_MENU_VARIANTS . ' WHERE menu_id = ? ORDER BY id ASC');
+        $stmtVar->execute([(int) $id]);
+        $variants = $stmtVar->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $formattedVariants = [];
+        foreach ($variants as $v) {
+            $formattedVariants[] = $this->formatVariant($v);
+        }
+
+        $menu['id']     = (int) $menu['id'];
+        $menu['harga']  = (int) $menu['harga'];
+        $menu['varian'] = $formattedVariants;
+
+        return $menu;
+    }
+
+    // masukkan item ke keranjang
+    public function addToCart(int $userId, int $menuId, string $varianNama, int $qty): bool {
+        $menu = $this->getByIdWithVariants($menuId);
+        if (!$menu){
+            return false;
+        }
+
+        $qty                = max(1, $qty);
+        $selectedVarianNama = trim($varianNama);
+        $selectedVarianDesc = (string) $menu['subtitle'];
+        $hargaSatuan        = (int) $menu['harga'];
+
+        if (!empty($menu['varian'])) {
+            $matched = null;
+            foreach ($menu['varian'] as $v) {
+                if (strcasecmp($v['nama'], $selectedVarianNama) === 0 || (string) $v['id'] === $selectedVarianNama) {
+                    $matched = $v;
+                    break;
+                }
+            }
+            if (!$matched) {
+                return false;
+            }
+            $selectedVarianNama = $matched['nama'];
+            $selectedVarianDesc = $matched['deskripsi'] !== '' ? $matched['deskripsi'] : $menu['subtitle'];
+            $hargaSatuan        = (int) $matched['harga'];
+        } elseif ($selectedVarianNama === '') {
+            $selectedVarianNama = 'Reguler';
+        }
+
+        $stmt = $this->conn->prepare(
+            'SELECT id, qty FROM ' . self::TABLE_CART_ITEMS . ' WHERE user_id = ? AND menu_id = ? AND varian_nama = ? LIMIT 1'
+        );
+        $stmt->execute([$userId, $menuId, $selectedVarianNama]);
+        $existing = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        if ($existing) {
+            return $this->update(self::TABLE_CART_ITEMS, [
+                'qty'          => (int) $existing['qty'] + $qty,
+                'harga_satuan' => $hargaSatuan,
+                'updated_by'   => $userId,
+            ], (int) $existing['id']);
+        }
+
+        $inserted = $this->insert(self::TABLE_CART_ITEMS, [
+            'user_id'          => $userId,
+            'menu_id'          => $menuId,
+            'menu_nama'        => $menu['nama'],
+            'varian_nama'      => $selectedVarianNama,
+            'varian_deskripsi' => $selectedVarianDesc,
+            'harga_satuan'     => $hargaSatuan,
+            'qty'              => $qty,
+            'foto'             => $menu['foto'],
+            'created_by'       => $userId,
+            'updated_by'       => $userId,
+        ]);
+
+        return $inserted !== false;
+    }
+
+    // sesuaikan jumlah quantity item di keranjang dengan jumlah delta (draft perubahan quantity)
+    public function updateCartQty(int $userId, int $cartItemId, int $delta): bool{
+        $stmt = $this->conn->prepare(
+            'SELECT id, qty FROM ' . self::TABLE_CART_ITEMS . ' WHERE id = ? AND user_id = ? LIMIT 1'
+        );
+        $stmt->execute([$cartItemId, $userId]);
+        $row = $stmt->fetch() ?: null;
+
+        if (!$row) {
+            return false;
+        }
+
+        $newQty = max(1, (int) $row['qty'] + $delta);
+        return $this->update(self::TABLE_CART_ITEMS, [
+            'qty'        => $newQty,
+            'updated_by' => $userId,
+        ], $cartItemId);
+    }
+
+    public function removeCartItem(int $userId, int $cartItemId): bool{
+        $stmt = $this->conn->prepare(
+            'DELETE FROM ' . self::TABLE_CART_ITEMS . ' WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$cartItemId, $userId]) && $stmt->rowCount() > 0;
+    }
+
+// =========================================================================
+// BAGIAN JODI
+// =========================================================================
+
+    public const BADGE_TERRACOTTA = 'terracotta';
+    public const BADGE_NORI       = 'nori';
 
     /**
      * Simpan daftar varian untuk satu menu secara konsisten.
@@ -67,85 +250,6 @@ class Menu extends Database
                 'updated_by'  => $userId,
             ]);
         }
-    }
-
-    /**
-     * Ambil seluruh menu beserta varian.
-     */
-    public function getAllWithVariants(string $search = '', string $filter = 'all'): array
-    {
-        $sql    = 'SELECT * FROM `' . self::TABLE_MENUS . '`';
-        $params = [];
-
-        $q = trim($search);
-        if ($q !== '') {
-            $like   = '%' . $q . '%';
-            $sql   .= ' WHERE (`nama` LIKE ? OR `subtitle` LIKE ? OR `deskripsi` LIKE ? OR `badge` LIKE ? OR EXISTS (SELECT 1 FROM `' . self::TABLE_MENU_VARIANTS . '` mv WHERE mv.`menu_id` = `' . self::TABLE_MENUS . '`.`id` AND (mv.`nama` LIKE ? OR mv.`deskripsi` LIKE ?)))';
-            $params = [$like, $like, $like, $like, $like, $like];
-        }
-        $sql .= ' ORDER BY `id` ASC';
-
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute($params);
-        $menus = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        if (empty($menus)) {
-            return [];
-        }
-
-        $stmtVars    = $this->conn->query('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` ORDER BY `id` ASC');
-        $allVariants = $stmtVars->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        $variantsByMenu = [];
-        foreach ($allVariants as $v) {
-            $variantsByMenu[(int) $v['menu_id']][] = $this->formatVariant($v);
-        }
-
-        $result = [];
-        foreach ($menus as $m) {
-            $mid = (int) $m['id'];
-            if ($filter === 'paket') {
-                $isPaket = (
-                    stripos((string) $m['badge'], 'paket') !== false
-                    || stripos((string) $m['subtitle'], 'paket') !== false
-                    || stripos((string) $m['slug'], 'birthday') !== false
-                    || stripos((string) $m['nama'], 'birthday') !== false
-                );
-                if (!$isPaket) {
-                    continue;
-                }
-            }
-
-            $m['id']     = $mid;
-            $m['harga']  = (int) $m['harga'];
-            $m['varian'] = $variantsByMenu[$mid] ?? [];
-            $result[]    = $m;
-        }
-
-        return $result;
-    }
-
-    /**
-     * Ambil satu menu beserta daftar variannya berdasarkan ID.
-     */
-    public function getByIdWithVariants($id)
-    {
-        $menu = $this->findById(self::TABLE_MENUS, $id);
-        if (!$menu) {
-            return null;
-        }
-        $stmtVar = $this->conn->prepare('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ? ORDER BY `id` ASC');
-        $stmtVar->execute([(int) $id]);
-        $variants          = $stmtVar->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        $formattedVariants = [];
-        foreach ($variants as $v) {
-            $formattedVariants[] = $this->formatVariant($v);
-        }
-
-        $menu['id']     = (int) $menu['id'];
-        $menu['harga']  = (int) $menu['harga'];
-        $menu['varian'] = $formattedVariants;
-
-        return $menu;
     }
 
     /**
@@ -252,7 +356,7 @@ class Menu extends Database
                 return false;
             }
 
-            $stmtOld = $this->conn->prepare('SELECT * FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ? ORDER BY `id` ASC');
+            $stmtOld = $this->conn->prepare('SELECT * FROM ' . self::TABLE_MENU_VARIANTS . ' WHERE menu_id = ? ORDER BY id ASC');
             $stmtOld->execute([(int) $menuId]);
             $oldVariants = $stmtOld->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $oldDescByName = [];
@@ -260,7 +364,7 @@ class Menu extends Database
                 $oldDescByName[strtolower(trim((string) $ov['nama']))] = (string) $ov['deskripsi'];
             }
 
-            $stmt = $this->conn->prepare('DELETE FROM `' . self::TABLE_MENU_VARIANTS . '` WHERE `menu_id` = ?');
+            $stmt = $this->conn->prepare('DELETE FROM ' . self::TABLE_MENU_VARIANTS . ' WHERE menu_id = ?');
             $stmt->execute([$menuId]);
 
             $this->saveMenuVariants($menuId, $harga, $variants, $userId, $oldDescByName);
@@ -276,138 +380,11 @@ class Menu extends Database
     }
 
     /**
-     * Ambil item keranjang milik user.
-     */
-    public function getCartItems(int $userId): array
-    {
-        $sql = 'SELECT * FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ? ORDER BY `id` ASC';
-
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$userId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        foreach ($rows as &$r) {
-            $r['id']           = (int) $r['id'];
-            $r['menu_id']      = (int) $r['menu_id'];
-            $r['harga_satuan'] = (int) $r['harga_satuan'];
-            $r['qty']          = (int) $r['qty'];
-        }
-        unset($r);
-
-        return $rows;
-    }
-
-    public function getCartCount(int $userId): int
-    {
-        $sql  = 'SELECT COALESCE(SUM(`qty`), 0) AS total_qty FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ?';
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$userId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-        return (int) ($row['total_qty'] ?? 0);
-    }
-
-    /**
-     * Tambah atau gabungkan item ke keranjang user (sistem pre-order).
-     */
-    public function addToCart(int $userId, int $menuId, string $varianNama, int $qty): bool
-    {
-        $menu = $this->getByIdWithVariants($menuId);
-        if (!$menu) {
-            return false;
-        }
-
-        $qty                = max(1, $qty);
-        $selectedVarianNama = trim($varianNama);
-        $selectedVarianDesc = (string) $menu['subtitle'];
-        $hargaSatuan        = (int) $menu['harga'];
-
-        if (!empty($menu['varian'])) {
-            $matched = null;
-            foreach ($menu['varian'] as $v) {
-                if (strcasecmp($v['nama'], $selectedVarianNama) === 0 || (string) $v['id'] === $selectedVarianNama) {
-                    $matched = $v;
-                    break;
-                }
-            }
-            if (!$matched) {
-                return false;
-            }
-            $selectedVarianNama = $matched['nama'];
-            $selectedVarianDesc = $matched['deskripsi'] !== '' ? $matched['deskripsi'] : $menu['subtitle'];
-            $hargaSatuan        = (int) $matched['harga'];
-        } elseif ($selectedVarianNama === '') {
-            $selectedVarianNama = 'Reguler';
-        }
-
-        $stmt = $this->conn->prepare(
-            'SELECT `id`, `qty` FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ? AND `menu_id` = ? AND `varian_nama` = ? LIMIT 1'
-        );
-        $stmt->execute([$userId, $menuId, $selectedVarianNama]);
-        $existing = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-
-        if ($existing) {
-            return $this->update(self::TABLE_CART_ITEMS, [
-                'qty'          => (int) $existing['qty'] + $qty,
-                'harga_satuan' => $hargaSatuan,
-                'updated_by'   => $userId,
-            ], (int) $existing['id']);
-        }
-
-        $inserted = $this->insert(self::TABLE_CART_ITEMS, [
-            'user_id'          => $userId,
-            'menu_id'          => $menuId,
-            'menu_nama'        => $menu['nama'],
-            'varian_nama'      => $selectedVarianNama,
-            'varian_deskripsi' => $selectedVarianDesc,
-            'harga_satuan'     => $hargaSatuan,
-            'qty'              => $qty,
-            'foto'             => $menu['foto'],
-            'created_by'       => $userId,
-            'updated_by'       => $userId,
-        ]);
-
-        return $inserted !== false;
-    }
-
-    /**
-     * Ubah jumlah item keranjang milik user (verifikasi kepemilikan).
-     */
-    public function updateCartQty(int $userId, int $cartItemId, int $delta): bool
-    {
-        $stmt = $this->conn->prepare(
-            'SELECT `id`, `qty` FROM `' . self::TABLE_CART_ITEMS . '` WHERE `id` = ? AND `user_id` = ? LIMIT 1'
-        );
-        $stmt->execute([$cartItemId, $userId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-
-        if (!$row) {
-            return false;
-        }
-
-        $newQty = max(1, (int) $row['qty'] + $delta);
-        return $this->update(self::TABLE_CART_ITEMS, [
-            'qty'        => $newQty,
-            'updated_by' => $userId,
-        ], $cartItemId);
-    }
-
-    /**
-     * Hapus satu item keranjang milik user (verifikasi kepemilikan).
-     */
-    public function removeCartItem(int $userId, int $cartItemId): bool
-    {
-        $stmt = $this->conn->prepare(
-            'DELETE FROM `' . self::TABLE_CART_ITEMS . '` WHERE `id` = ? AND `user_id` = ?'
-        );
-        return $stmt->execute([$cartItemId, $userId]) && $stmt->rowCount() > 0;
-    }
-
-    /**
      * Kosongkan keranjang user setelah checkout berhasil.
      */
     public function clearCart(int $userId): bool
     {
-        $stmt = $this->conn->prepare('DELETE FROM `' . self::TABLE_CART_ITEMS . '` WHERE `user_id` = ?');
+        $stmt = $this->conn->prepare('DELETE FROM ' . self::TABLE_CART_ITEMS . ' WHERE user_id = ?');
         return $stmt->execute([$userId]);
     }
 }
