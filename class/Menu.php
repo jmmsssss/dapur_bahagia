@@ -203,7 +203,7 @@ class Menu extends Database {
     }
 
 // =========================================================================
-// BAGIAN JODI
+// BAGIAN LIAN
 // =========================================================================
 
     public const BADGE_TERRACOTTA = 'terracotta';
