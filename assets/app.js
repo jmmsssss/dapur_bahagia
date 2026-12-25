@@ -1,4 +1,4 @@
-// BAGIAN JAMES
+// Helper js untuk keseluruhan projek
 window.escapeHtml = function (str) { // anti-XSS
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -80,8 +80,6 @@ $(function () {
   });
 });
 
-// =========================================================================
-// BAGIAN LIAN & JODY
 // =========================================================================
 window.isValidPhone = function (phone) {
   const trimmed = String(phone ?? '').trim();
